@@ -3,17 +3,17 @@ export const ROLES = {
   wolf: {
     naam: 'Weerwolf', kant: 'wolven', kleur: '#c8452f',
     kort: 'Je hoort bij de roedel.',
-    uitleg: 'Vanaf de tweede nacht kiest de roedel samen een huis, of de sterrentoren. Eén van de mensen die daar zijn, sterft. Wie van jullie iets anders doet, heeft een alibi. Jullie winnen zodra jullie in de meerderheid zijn.',
+    uitleg: 'Vanaf de tweede nacht kiest de roedel samen een prooi. Is die op pad, dan volgen jullie het spoor. Een slot, een lantaarn of een goede schuilplek houdt jullie tegen. Jullie mogen ook naar de sterrentoren. Wie van jullie iets anders doet, heeft een alibi. Jullie winnen zodra jullie in de meerderheid zijn.',
   },
   dorpeling: {
     naam: 'Dorpeling', kant: 'dorp', kleur: '#d9a441',
     kort: 'Je hebt alleen je gezond verstand.',
-    uitleg: 'Kies elke nacht wat je doet: slapen, je thuis verstoppen of naar het huis van een ander gaan. Daar kom je alleen binnen als je een vraag goed hebt. Komen de wolven daar ook, dan kun je sterven. Verstop je je, dan telt je stem de volgende dag niet.',
+    uitleg: 'Kies elke nacht wat je doet: slapen, je thuis verstoppen of naar het huis van een ander gaan. Daar kom je alleen binnen als je een vraag goed hebt. Jagen de wolven op jou, dan vinden ze je ook daar. Slaap je thuis, dan zie je soms door het raam een glimp van een wolf. Verstop je je, dan vinden de wolven je niet, maar telt je stem de volgende dag niet.',
   },
   sterrenkijker: {
     naam: 'Sterrenkijker', kant: 'dorp', kleur: '#7fa8ff',
     kort: 'De sterren vertellen je waar iemand was.',
-    uitleg: '’s Nachts kun je naar de sterrentoren gaan en één speler volgen. Je ziet of die sliep, zich verstopte of naar een ander huis ging. Waarom diegene daar was, zie je niet. Pas op: komen de wolven die nacht naar de toren, dan kun je sterven.',
+    uitleg: '’s Nachts kun je naar de sterrentoren gaan en één speler volgen. Je ziet of die sliep, zich verstopte of naar een ander huis ging. Je ziet ook wie daar nog meer waren. Waarom diegene daar was, zie je niet, maar een brandende lantaarn of een sleutel herken je wel. Pas op: komen de wolven die nacht naar de toren, dan kun je sterven.',
   },
   kruidenmenger: {
     naam: 'Kruidenmenger', kant: 'dorp', kleur: '#6fcf8a',
@@ -28,7 +28,7 @@ export const ROLES = {
   stroper: {
     naam: 'Stroper', kant: 'dorp', kleur: '#c98f5e',
     kort: 'Wie bij jou binnensluipt, loopt gevaar.',
-    uitleg: 'Verstop je ’s nachts in je huis en kijk wie er binnenkomt. Eén keer per spel mag je op een van hen schieten. Ook wolven op jacht zie je binnenkomen, maar je ziet niet dat het wolven zijn. Raak je er een, dan vlucht de rest. Jij bent gewend aan de nacht: je stem telt overdag gewoon mee.',
+    uitleg: 'Verstop je ’s nachts in je huis en kijk wie er binnenkomt. Eén keer per spel mag je op een van hen schieten. Komt de roedel jou halen, dan hoor je gegrom en weet je dat er een wolf bij is. Raak je die, dan vlucht de rest. Jij bent gewend aan de nacht: je stem telt overdag gewoon mee.',
   },
   speelman: {
     naam: 'Speelman', kant: 'dorp', kleur: '#ef7fa3',
@@ -47,9 +47,9 @@ export const MIN_SPELERS = 4;
 export const MAX_SPELERS = 16;
 
 export function wolvenVoor(n) {
-  return n <= 6 ? 1 : n <= 12 ? 2 : 3;
+  return n <= 5 ? 1 : n <= 8 ? 2 : n <= 12 ? 3 : 4;
 }
-const VANAF = { sterrenkijker: 4, kruidenmenger: 6, lantaarnwachter: 7, stroper: 7, slotenmaker: 9, speelman: 10 };
+const VANAF = { sterrenkijker: 4, kruidenmenger: 6, lantaarnwachter: 6, stroper: 7, slotenmaker: 9, speelman: 10 };
 export function standaardRollen(n) {
   return SPECIALS.filter((r) => n >= VANAF[r]);
 }

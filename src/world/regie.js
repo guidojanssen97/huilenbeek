@@ -11,6 +11,14 @@ import { nachtscenes } from './nachtscenes.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const POORT_Z = beekZ(PAD_X) + 8.5;
 const lijst = (n) => (n.length < 2 ? n[0] || '' : n.slice(0, -1).join(', ') + ' en ' + n[n.length - 1]);
+// Hoeveel wolven er op jacht waren, is de enige aanwijzing die het hele dorp krijgt.
+const sporen = (n) => (n ? `Er ${n > 1 ? 'liepen' : 'liep'} hier ${['', 'één wolf', 'twee wolven', 'drie wolven', 'vier wolven'][n] || `${n} wolven`} rond.` : n === 0 ? 'Er was geen wolf op straat.' : '');
+let poot;
+function pootbeeld() {
+  if (poot) return poot; const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); x.fillStyle = '#fff';
+  for (const [a, b, p, q, r] of [[32, 42, 13, 11, 0], [12, 29, 6, 9, -0.4], [25, 15, 6, 10, -0.12], [40, 15, 6, 10, 0.12], [52, 29, 6, 9, 0.4]]) { x.beginPath(); x.ellipse(a, b, p, q, r, 0, 7); x.fill(); }
+  poot = new THREE.CanvasTexture(c); return poot;
+}
 
 export class Regie {
   constructor(w, ui, geluid) { this.w = w; this.ui = ui; this.g = geluid; this.n = 0; this.faseId = null; this.st = null; this.zaad = Math.random(); }
@@ -46,6 +54,7 @@ export class Regie {
   }
 
   schoon() {
+    this.potenWeg?.();
     const W = this.w; W.kijkNaar(null); for (const q of W.poppen.values()) { q.gb = (q.gb || 0) + 1; q.pop.doe(null, W.t); } for (const f of [W.wachter, W.speelman, W.kruiden, W.slotenmaker, W.stroper, ...W.figuranten, ...W.wolven]) { f.g.visible = false; f.loopId = (f.loopId || 0) + 1; f.loop = 0; }
     W.wolven.forEach((x) => { x.zetHuil(0); x.zetZit(0); x.g.scale.setScalar(1.1); }); W.extra.intensity = 0; W.beeld.zet(0); W.toren.zetOpen(0); W.drift = 1; W.wind = 1; W.zetLampen(1); W.vuurdoel = 1; W.geestenWeg(); W.zetPodium(false); this.ui.daken?.(null);
     if (W.scherm.dicht > 0) W.zwart(false, 0.5); if (W.scherm.bloed) { const a = W.scherm.bloed; W.tween(1, (k) => (W.scherm.bloed = a * (1 - k))); }
@@ -209,8 +218,9 @@ export class Regie {
 
   // ---------- ochtend ----------
   async s_ochtend(s, d) {
-    const W = this.w, l = d.weg; W.allesBinnen(); this.g.muziek('stil'); W.shot({ p: [-4, 10, 46], l: [0, 6.6, -8], f: 36 }, 0); s.shot('dorp', 7); W.naarTijd('dageraad', 6); this.ramen(1); await s.wacht(1.6); this.g.speel('haan'); this.ui.titel('De zon komt op', `Dag ${this.st.ronde}`, 3.6); await s.wacht(4.4);
-    if (!l.length) { this.ui.titel('Iedereen is er nog', this.st.rustig ? 'De eerste nacht was veilig. Vanaf nu gaan de wolven op jacht.' : 'Vannacht is er niemand gestorven.', 5); this.g.speel('goed'); if (Object.keys(d.raven || {}).length) { await s.wacht(2.2); await this.f_raven(s, d.raven); await s.knip('plein'); } this.g.muziek('dag'); for (const q of this.levend()) W.fx.knal(q.huis.groep.position.x, 7, q.huis.groep.position.z, ['#ffd27a', q.kleur], 16, 4); s.shot('plein', 6); await this.verzamel(s); this.levend().forEach((q, i) => W.wacht(i * 0.07).then(() => s.nu() && W.gebaar(q.id, 'juich', 2.2))); await s.wacht(2.4); return this.gezien(); }
+    const W = this.w, l = d.weg; W.allesBinnen(); this.g.muziek('stil'); W.shot({ p: [-4, 10, 46], l: [0, 6.6, -8], f: 36 }, 0); s.shot('dorp', 7); W.naarTijd('dageraad', 6); this.ramen(1); await s.wacht(1.6); this.g.speel('haan'); this.ui.titel('De zon komt op', `Dag ${this.st.ronde}`, 3.6); await s.wacht(d.wolven ? 3.4 : 4.4);
+    if (d.wolven) { await this.poten(s, d.wolven); await s.knip('plein', () => this.potenWeg?.()); }
+    if (!l.length) { this.ui.titel('Iedereen is er nog', this.st.rustig ? 'De eerste nacht was veilig. Vanaf nu gaan de wolven op jacht.' : `Vannacht is er niemand gestorven. ${d.wolven === 0 ? sporen(0) : ''}`, 5); this.g.speel('goed'); if (Object.keys(d.raven || {}).length) { await s.wacht(2.2); await this.f_raven(s, d.raven); await s.knip('plein'); } this.g.muziek('dag'); for (const q of this.levend()) W.fx.knal(q.huis.groep.position.x, 7, q.huis.groep.position.z, ['#ffd27a', q.kleur], 16, 4); s.shot('plein', 6); await this.verzamel(s); this.levend().forEach((q, i) => W.wacht(i * 0.07).then(() => s.nu() && W.gebaar(q.id, 'juich', 2.2))); await s.wacht(2.4); return this.gezien(); }
     this.g.muziek('droef');
     // Wie op dezelfde plek door de wolven gevonden is, krijgt samen één scène.
     const plekken = new Map(); for (const x of l) if (x.oorzaak === 'wolf') plekken.set(x.plek, [...(plekken.get(x.plek) || []), x]);
@@ -233,6 +243,18 @@ export class Regie {
     if (toren || wie.length > 1 || wie[0].id !== plek) { this.ui.titel(toren ? 'In de sterrentoren' : `In het huis van ${this.naam(plek)}`, wie.length > 1 ? `De wolven vonden hier ${wie.length} mensen.` : 'De wolven zijn hier geweest.', 2.4); await s.wacht(2.4); } else await s.wacht(1.5);
     for (const [i, x] of wie.entries()) { const q = this.q(x.id); this.ui.kaart({ naam: this.naam(x.id), kleur: q.kleur, rol: x.rol, tekst: `Vermoord door de wolven. Gevonden ${waar(plek, (id) => this.naam(id), x.id)}.` }); this.g.speel('weg'); this.ziel(q, F((i % 3 - 1) * 0.9, 3.4, 2.4)); await s.wacht(i ? 3.8 : 5); W.zetWeg(x.id); }
     this.ui.kaart(null); if (h && !wie.some((x) => x.id === plek)) h.zetLicht(1); await s.wacht(0.4);
+  }
+  // Verse pootafdrukken dwars over het plein: voor elke wolf die op jacht was één spoor. Het plein is van iedereen, dus je ziet niet waar ze vandaan komen.
+  async poten(s, wolven) {
+    const W = this.w, n = Math.min(4, wolven), M = 13, groep = new THREE.Group(), geo = new THREE.PlaneGeometry(0.74, 0.74).rotateX(-Math.PI / 2), P = [];
+    await s.knip({ p: [3.2, 4.6, 17.5], l: [0, 0.6, 8.4], f: 40 }, () => {
+      W.scene.add(groep); for (let i = 0; i < n; i++) for (let j = 0; j < M; j++) {
+        const u = j / (M - 1), bocht = (q) => 10.6 - i * 1.25 + Math.sin(q * 4 + i * 1.7) * 0.32, x = lerp(-5.6, 5.8, u), dx = 0.1, a = Math.atan2(-(bocht(u + dx) - bocht(u)), 11.4 * dx) - Math.PI / 2, z = bocht(u) + (j % 2 ? 0.24 : -0.24);
+        const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: pootbeeld(), color: '#1d1020', transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 })); m.position.set(x, W.grond(x, z) + 0.09, z); m.rotation.y = a + (j % 2 ? 0.12 : -0.12); groep.add(m); P.push([m.material, 0.1 + j * 0.13 + i * 0.22]);
+      }
+      this.potenWeg = () => { groep.removeFromParent(); geo.dispose(); P.forEach(([m]) => m.dispose()); this.potenWeg = null; };
+    });
+    s.shot({ p: [2.4, 4.1, 16.6], l: [0.4, 0.5, 8.6], f: 38 }, 4, uit); this.g.speel('poten'); this.ui.titel('Verse pootafdrukken', sporen(wolven), 3); s.tween(2.6, (k) => P.forEach(([m, t]) => (m.opacity = 0.9 * klem((k * 2.6 - t) / 0.18))), (x) => x); await s.wacht(3.3);
   }
   // Eén huis waar iemand niet meer opendoet.
   async verlies(s, x) {

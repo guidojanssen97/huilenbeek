@@ -24,8 +24,8 @@ De nacht bestaat uit twee delen.
 
 **Deel 1: je plan.** Iedereen kiest tegelijk op de eigen telefoon:
 
-- slapen: je merkt niets;
-- je verstoppen in je eigen huis: je ziet wie er binnenkomt en niemand ziet jou, maar je stem telt de volgende dag niet;
+- slapen: je hebt een alibi, en soms word je wakker en zie je door het raam een glimp van een wolf;
+- je verstoppen in je eigen huis: je ziet wie er binnenkomt en de wolven vinden je niet, maar je stem telt de volgende dag niet;
 - naar het huis van een ander gaan: je ziet bij naam wie er is, maar niet welke rol iemand heeft;
 - je eigen gave: de sterrentoren, een huis bewaken, een deur op slot doen of op jacht gaan.
 
@@ -35,13 +35,15 @@ Daarna krijgt iedereen één makkelijke vraag over wat er net gebeurd is, met dr
 
 Verder geldt:
 
-1. De wolven gaan samen naar één huis en doden één willekeurige persoon die daar is. De anderen vluchten in het donker en zien niet wie de wolven zijn. De wolven mogen ook naar de sterrentoren, waar alleen de sterrenkijker gevaar loopt. Een wolf mag ook iets anders doen, als alibi. Is er niemand, dan sterft er niemand.
+1. De wolven kiezen samen één prooi. Is die niet thuis, dan volgen ze het spoor naar het huis of de toren waar diegene is. Alleen de prooi loopt gevaar. Wie daar ook is, vlucht en ziet een glimp. Een slot, een lantaarn of een schuilplek houdt de wolven tegen. Ze mogen ook gericht naar de sterrentoren, waar alleen de sterrenkijker gevaar loopt. Een wolf mag ook iets anders doen, als alibi.
 2. Waar de lantaarnwachter is, is iedereen veilig. De kruidenmenger kan één van de slachtoffers redden.
 3. De slotenmaker doet elke nacht één huis op slot, niet twee keer achter elkaar hetzelfde. Niemand kan erin of eruit, ook de wolven niet. Geesten gaan wel door de muur.
-4. De sterrenkijker volgt één speler en ziet waar die was: thuis, verstopt, in een ander huis of in de toren. De sterren zeggen nooit waarom. Een wolf op jacht ziet er dus net zo uit als iemand die op bezoek ging.
-5. De stroper kan zich elke nacht verstoppen zonder zijn stem te verliezen. Hij ziet wie er binnenkomt, ook de eerste wolf van de roedel, zonder te weten wie een wolf is. Eén keer per spel mag hij op een van hen schieten. Is dat een wolf op jacht, dan vlucht de roedel en sterft er niemand anders.
+4. De sterrenkijker volgt één speler en ziet waar die was en wie daar nog meer waren. Een brandende lantaarn of een sleutel herkent hij, maar een wolf op jacht ziet er net zo uit als iemand die op bezoek ging.
+5. De stroper kan zich elke nacht verstoppen zonder zijn stem te verliezen. Hij ziet wie er binnenkomt. Komt de roedel hem halen, dan hoort hij gegrom en weet hij dat er een wolf bij is. Eén keer per spel mag hij op een van hen schieten. Is dat een wolf op jacht, dan vlucht de roedel en sterft er niemand anders.
 6. Geliefden zijn elke nacht samen. Ze kiezen in wiens huis ze beginnen en maken samen één plan; wie het laatst kiest, bepaalt het. Eén goed antwoord is genoeg voor allebei. Gebruikt de een zijn gave, dan gaat de ander mee. Sterft er 's nachts één, dan sterft de ander ook. Stuurt het dorp er één weg, dan blijft de ander leven.
-7. 's Ochtends hoort iedereen wie er dood is en waar diegene gevonden is.
+7. Een glimp bestaat uit twee namen, of drie vanaf 11 spelers. Eén daarvan is echt een wolf. Per nacht ziet hooguit één iemand die thuis slaapt, in de toren zit of op de loer ligt zo'n glimp door het raam.
+8. 's Ochtends hoort iedereen wie er dood is en waar diegene gevonden is. De pootafdrukken op het plein tonen hoeveel wolven er op jacht waren.
+9. Er is 1 wolf tot en met 5 spelers, 2 tot en met 8, 3 tot en met 12 en daarna 4. De spelleider kan dit aanpassen.
 
 ### Rustig begin
 
@@ -69,6 +71,7 @@ De kant-en-klare site staat in `docs/`. Zet in GitHub bij **Settings > Pages** d
 - `npm test` test de spelregels
 - `node tools/speeltest.mjs` speelt een heel potje met een tv en vijf telefoons via een lokale berichtenserver
 - `node tools/balans.mjs` speelt duizenden potjes en telt wie er wint
+- `node tools/keuzes.mjs` meet hoe vaak de wolven hun prooi pakken, hoe goed er gestemd wordt en wat elke keuze oplevert; met `rollen` erachter ook wat elke rol toevoegt
 - `node tools/tvkijk.mjs` maakt foto's van het tv-scherm
 - `node tools/portretten.mjs` maakt de afbeeldingen op de kaarten opnieuw
 - `node tools/filmkijk.mjs` zet de nachtfilms van de telefoon op één vel en meet of ze ongeveer even helder zijn (`node tools/filmkijk.mjs bezoek,raak` voor een paar)

@@ -6,7 +6,7 @@ export const DUUR = 3.8;
 export function scenes({ notities: N, ik, geest, roedel = 1 }) {
   const heb = (k) => N.find((n) => n.k === k), alle = (...k) => N.filter((n) => k.includes(n.k)), mij = ik.id, S = [];
   const stel = heb('samen'), met = stel?.wie, basis = stel?.plek || mij, saam = alle('samen'), wij = met ? [mij, met] : [mij], ster = heb('ster');
-  const thuis = heb('thuis'), op = heb('bezoek') || heb('licht'), jacht = heb('jacht'), dicht = heb('dicht'), erbij = heb('erbij'), wakker = heb('wakker'), vlucht = heb('vlucht'), rest = alle('schild', 'kras', 'alibi', 'eigenfles', 'sleutel');
+  const thuis = heb('thuis'), op = heb('bezoek') || heb('licht'), jacht = heb('jacht'), dicht = heb('dicht'), erbij = heb('erbij'), wakker = heb('wakker'), vlucht = heb('vlucht'), rest = alle('schild', 'kras', 'alibi', 'eigenfles', 'sleutel', 'gezocht'), raam = heb('raam');
   const onrust = heb('schild') || heb('kras') || heb('sleutel') || thuis?.schrok;
   if (geest) {
     const z = heb('zweef'), begin = { beeld: 'graf', regels: alle('hof') };
@@ -15,21 +15,22 @@ export function scenes({ notities: N, ik, geest, roedel = 1 }) {
   }
   if (wakker) {
     const gast = heb('langs')?.wie || [];
-    return [{ beeld: 'verstop', huis: basis, met, loer: wakker.loer, regels: [...saam, wakker] }, { beeld: 'aankomst', huis: basis, wie: gast, donker: true, regels: [] }, { beeld: 'gluur', huis: basis, bij: gast, loer: wakker.loer, regels: alle('langs', 'stil', 'schild') }];
+    return [{ beeld: 'verstop', huis: basis, met, loer: wakker.loer, regels: [...saam, wakker] }, { beeld: 'aankomst', huis: basis, wie: gast, donker: true, regels: [] }, { beeld: 'gluur', huis: basis, bij: gast, loer: wakker.loer, regels: alle('langs', 'grom', 'stil', 'schild', 'gezocht', 'raam') }];
   }
   if (heb('opslot')) return [{ beeld: 'opslot', huis: basis, regels: [...saam, heb('opslot')] }, { beeld: 'bed', huis: basis, met, regels: [] }, { beeld: 'maan', huis: basis, regels: rest }];
   // 1. de nacht begint
   S.push(thuis ? { beeld: 'bed', huis: basis, met, regels: [...saam, thuis] } : { beeld: 'vertrek', huis: basis, met, lamp: !jacht, regels: saam });
   // 2. waar je heen ging, 3. wat je daar zag
   if (jacht) S.push({ beeld: 'roedel', n: roedel, regels: [] }, jacht.hoe === 'raak' || jacht.hoe === 'leeg' ? { beeld: 'kijk', huis: jacht.plek, bij: jacht.raak || [], wolven: Math.min(3, roedel), donker: jacht.hoe === 'leeg', regels: [jacht] } : { beeld: 'afgeweerd', huis: jacht.plek, hoe: jacht.hoe, n: roedel, regels: [jacht] });
-  else if (heb('toren')) S.push({ beeld: 'sterrenkamer', huis: 'toren', regels: alle('toren') }, { beeld: 'kijker', huis: ster?.plek, wie: ster?.wie, deed: ster?.deed, regels: [...alle('ster'), ...rest] });
+  else if (heb('toren')) S.push({ beeld: 'sterrenkamer', huis: 'toren', regels: alle('toren') }, { beeld: 'kijker', huis: ster?.plek, wie: ster?.wie, deed: ster?.deed, regels: [...alle('ster', 'erbij', 'raam'), ...rest] });
   else if (heb('mee')) S.push({ beeld: 'aankomst', huis: basis, wie: [], donker: true, regels: alle('mee') }, { beeld: 'maan', huis: basis, regels: rest });
   else if (heb('slot')) { const n = heb('slot'); S.push({ beeld: 'slotdoen', huis: n.zelf ? mij : n.wie, regels: [n] }, { beeld: 'maan', huis: mij, regels: rest }); }
   else if (dicht) S.push({ beeld: 'aankomst', huis: dicht.wie, wie: wij, slot: true, regels: [dicht] }, { beeld: 'terug', regels: rest });
   else if (op) {
     const h = op.zelf ? mij : op.wie, donker = !!heb('weg');
     S.push({ beeld: 'aankomst', huis: h, wie: wij, donker, licht: op.k === 'licht', regels: [op, ...alle('weg')] }, { beeld: 'kijk', huis: h, bij: erbij?.wie || [], licht: op.k === 'licht', donker, schrik: !!vlucht, regels: [...alle('erbij', 'leeg', 'vlucht'), ...rest] });
-  } else S.push({ beeld: 'maan', huis: basis, onrust: !!onrust, regels: [] }, { beeld: 'droom', huis: basis, met, onrust: !!onrust, regels: rest });
+  } else if (raam) S.push({ beeld: 'maan', huis: basis, onrust: true, regels: [] }, { beeld: 'raam', wie: raam.wie, regels: [raam, ...rest] });
+  else S.push({ beeld: 'maan', huis: basis, onrust: !!onrust, regels: [] }, { beeld: 'droom', huis: basis, met, onrust: !!onrust, regels: rest });
   return S;
 }
 

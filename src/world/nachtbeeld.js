@@ -39,7 +39,7 @@ export class Nachtbeeld {
     const w = this.w; w.allesBinnen(); this.lampen.forEach((l) => l.removeFromParent()); this.boog.removeFromParent(); this.slot.visible = this.sleutel.visible = false; w.beeld.g.visible = false; w.extra.intensity = 0; w.schud = 0; w.tijdNu = 'nacht'; w.lucht.meng('nacht', 'nacht', 0); w.scherm.bloed = 0; w.kerk.groep.visible = w.toren.groep.visible = true;
     for (const q of w.poppen.values()) { w.scene.add(q.pop.g); q.pop.g.scale.setScalar(1); q.pop.g.rotation.set(0, 0, 0); q.pop.slaapt = false; q.pop.doe(null, w.t); const P = PLEKKEN[q.plek]; q.huis.groep.position.set(P.x, P.y - 0.1, P.z); q.huis.groep.rotation.y = P.draai; q.huis.groep.visible = true; q.huis.breek(false); q.huis.zetLicht(0.85, true); }
     for (const s of this.spoken.values()) s.g.visible = false; for (const f of w.wolven) { w.scene.add(f.g); f.g.visible = false; f.loop = 0; f.g.scale.setScalar(1.1); f.zetHuil(0); f.zetZit(0); }
-    if (this.graf) { this.graf.removeFromParent(); this.graf = null; } this.wijs = []; this.oogjes?.forEach((o) => (o.visible = false)); this.zs?.forEach((o) => (o.visible = false)); this.gloed.visible = false; this.binnen = false; this.maan.set(-0.25, 0.142, -1).normalize();
+    if (this.graf) { this.graf.removeFromParent(); this.graf = null; } if (this.kozijn) this.kozijn.visible = false; this.wijs = []; this.oogjes?.forEach((o) => (o.visible = false)); this.zs?.forEach((o) => (o.visible = false)); this.gloed.visible = false; this.binnen = false; this.maan.set(-0.25, 0.142, -1).normalize();
   }
   // Zet het huis van iemand op de mooiste plek van het dorp, met de maan erboven. Geeft de plek van de deur.
   zetHuis(id, licht) {
@@ -112,6 +112,18 @@ export class Nachtbeeld {
     const { q, x, z, zij } = this.zetHuis(s.huis || this.o.ik.id, 0.8), sp = s.geest && this.spook(this.o.ik); this.maan.set(zij * -0.1, 0.5, -1).normalize(); if (s.geest) q.huis.zetLicht(0.05, true);
     const pad = sp && new THREE.CatmullRomCurve3([V(x - 4, 3, z + 2), V(x - 1, 5.4, z), V(x + 1.6, 7.6, z - 1), V(x + 3, 10, z - 4)]);
     return (t, k) => { if (t > 1.3) q.huis.zetLicht(0.04); if (sp) { const p = pad.getPointAt(klem(k)); sp.g.position.copy(p); sp.g.rotation.y = 0.5 + Math.sin(t) * 0.3; sp.tik(t, 0); sp.zet(1, p.y, 1); } this.rijd([[x - zij * 1.8, 2.2, z + 10], [x, 3.4, z - 2]], [[x - zij * 1.2, 4.4, z + 11.4], [x, 7.2, z - 4]], zacht(k), [52]); };
+  }
+  // Door je eigen raam: buiten sluipt een wolf door het maanlicht. Boven zijn kop staan de namen waar hij op leek.
+  b_raam(s) {
+    const w = this.w, { x, z } = this.zetHuis(this.o.ik.id, 0.1), f = w.wolven[0], X = x - 5.6, c = this.pad([X - 5.5, z - 2], [X - 1.6, z + 0.8], [X + 2.6, z + 1.7], [X + 6.5, z + 1]); this.maan.set(-0.2, 0.36, -1).normalize(); this.kozijn ||= this.maakKozijn(); this.dorp.add(w.cam); w.cam.add(this.kozijn); for (const q of w.poppen.values()) q.huis.zetLicht(0.22, true); this.kozijn.visible = true; f.g.scale.setScalar(1.1);
+    w.extra.color.set('#9db8ff'); w.extra.position.set(X + 1, PLEK.y + 5, z + 4); w.extra.intensity = 26; this.wijs = (s.wie || []).map((id, i) => ({ id, g: f.g, h: 2.6 + i * 0.62, t: 1.3 + i * 0.35 }));
+    return (t, k) => { const u = klem(t < 1.5 ? (t / 1.5) * 0.63 : 0.63), p = c.getPointAt(u), d = c.getTangentAt(klem(u, 0.001, 0.999)), stil = glad(1.4, 1.8, t); f.g.visible = true; f.loop = t < 1.5 ? 1 : 0; f.g.position.set(p.x, w.grond(p.x, p.z), p.z); f.g.rotation.y = lerp(Math.atan2(d.x, d.z), 0.35, stil);
+      this.rijd([[X + 1.2, 2.5, z + 10.6], [X + 0.1, 2.9, z - 4]], [[X + 0.9, 2.5, z + 9.8], [X + 0.1, 2.9, z - 4]], zacht(k), [50]); };
+  }
+  // Een donker raamkozijn vlak voor de camera, met een randje maanlicht.
+  maakKozijn() {
+    const g = new THREE.Group(), hout = new THREE.MeshBasicMaterial({ color: '#140f1c', fog: false }), rand = new THREE.MeshBasicMaterial({ color: '#4c5f8c', fog: false }), lat = (b, h, x, yy) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(b, h), hout), r = new THREE.Mesh(new THREE.PlaneGeometry(b + 0.008, h + 0.008), rand); m.position.set(x, yy, -1); r.position.set(x, yy, -1.002); g.add(r, m); };
+    lat(0.022, 1.2, 0, 0); lat(0.8, 0.022, 0, 0.13); for (const z of [-1, 1]) lat(0.12, 1.4, z * 0.262, 0); lat(0.8, 0.12, 0, 0.45); lat(0.8, 0.34, 0, -0.44); g.traverse((o) => (o.renderOrder = 5)); return g;
   }
   // De roedel rent de rots op en huilt naar een reusachtige maan.
   b_roedel(s) {
