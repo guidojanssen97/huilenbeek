@@ -117,7 +117,7 @@ export class Nachtbeeld {
   b_raam(s) {
     const w = this.w, { x, z } = this.zetHuis(this.o.ik.id, 0.1), f = w.wolven[0], X = x - 5.6, c = this.pad([X - 5.5, z - 2], [X - 1.6, z + 0.8], [X + 2.6, z + 1.7], [X + 6.5, z + 1]); this.maan.set(-0.2, 0.36, -1).normalize(); this.kozijn ||= this.maakKozijn(); this.dorp.add(w.cam); w.cam.add(this.kozijn); for (const q of w.poppen.values()) q.huis.zetLicht(0.22, true); this.kozijn.visible = true; f.g.scale.setScalar(1.1);
     w.extra.color.set('#9db8ff'); w.extra.position.set(X + 1, PLEK.y + 5, z + 4); w.extra.intensity = 26; this.wijs = (s.wie || []).map((id, i) => ({ id, g: f.g, h: 2.6 + i * 0.62, t: 1.3 + i * 0.35 }));
-    return (t, k) => { const u = klem(t < 1.5 ? (t / 1.5) * 0.63 : 0.63), p = c.getPointAt(u), d = c.getTangentAt(klem(u, 0.001, 0.999)), stil = glad(1.4, 1.8, t); f.g.visible = true; f.loop = t < 1.5 ? 1 : 0; f.g.position.set(p.x, w.grond(p.x, p.z), p.z); f.g.rotation.y = lerp(Math.atan2(d.x, d.z), 0.35, stil);
+    return (t, k) => { const u = klem(t < 1.5 ? (t / 1.5) * 0.55 : 0.55), p = c.getPointAt(u), d = c.getTangentAt(klem(u, 0.001, 0.999)), stil = glad(1.4, 1.8, t); f.g.visible = true; f.loop = t < 1.5 ? 1 : 0; f.g.position.set(p.x, w.grond(p.x, p.z), p.z); f.g.rotation.y = lerp(Math.atan2(d.x, d.z), 0.35, stil);
       this.rijd([[X + 1.2, 2.5, z + 10.6], [X + 0.1, 2.9, z - 4]], [[X + 0.9, 2.5, z + 9.8], [X + 0.1, 2.9, z - 4]], zacht(k), [50]); };
   }
   // Een donker raamkozijn vlak voor de camera, met een randje maanlicht.
