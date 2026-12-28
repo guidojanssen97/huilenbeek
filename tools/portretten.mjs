@@ -4,9 +4,9 @@ const srv = http.createServer((q, r) => { if (q.url === '/') { r.setHeader('cont
 const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const doe = async (W, H, fn) => { const p = await b.newPage({ viewport: { width: W, height: H } }); p.on('pageerror', (e) => console.log(e.stack)); await p.goto(`http://localhost:${srv.address().port}/`); await p.waitForFunction('window.klaar'); await p.evaluate('spelers(16)'); await fn(p); await p.close(); };
 const op = (n, u) => fs.writeFileSync(`img/${n}.webp`, Buffer.from(u.split(',')[1], 'base64')), wat = process.argv[2] || 'alles';
-const R = ['wolf', 'dorpeling', 'sterrenkijker', 'kruidenmenger', 'lantaarnwachter', 'stroper', 'slotenmaker', 'speelman'];
+const R = ['wolf', 'dorpeling', 'sterrenkijker', 'kruidenmenger', 'lantaarnwachter', 'stroper', 'slotenmaker', 'speelman', 'nar'];
 await Promise.all([
-  /alles|rol/.test(wat) && doe(600, 720, async (p) => { for (const r of R) op('rol-' + r, await p.evaluate((r) => portret(r), r)); }),
+  /alles|rol/.test(wat) && doe(600, 720, async (p) => { for (const r of process.argv[3] ? [process.argv[3]] : R) op('rol-' + r, await p.evaluate((r) => portret(r), r)); }),
   /alles|pop/.test(wat) && doe(220, 220, async (p) => { for (let i = 0; i < 16; i++) op('pop-' + i, await p.evaluate((i) => kopje(i), i)); }),
   /alles|dorp/.test(wat) && doe(1600, 900, async (p) => op('dorp', await p.evaluate(async () => { w.shot('dorp', 0); await speel(5); return document.getElementById('c').toDataURL('image/webp', 0.82); }))),
   // achtergronden voor de telefoon: hetzelfde dorp, staand, op vier momenten van de dag

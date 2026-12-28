@@ -20,6 +20,7 @@ export function bezig(r, id, naam) {
     case 'slot': return eigen ? 'doet de deur op slot' : `slot bij ${naam(w.op)}`;
     case 'toren': return 'in de sterrentoren';
     case 'wakker': return 'verstopt';
+    case 'vel': return 'sluipt rond in een wolvenvel';
     default: return 'slaapt';
   }
 }

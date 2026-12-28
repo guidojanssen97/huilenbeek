@@ -172,6 +172,16 @@ export const nachtscenes = {
       if (weg < 1) PIJL.forEach(([px, py], i) => { if (i < PIJL.length * zicht) W.fx.licht({ x: px - span * 1.1 + weg * weg * 46, y: 16.5 + py + weg * 4 - weg * weg * 9, z: -2, kleur: '#ffdf9a', maat: 0.6, maat2: 0.2, leven: weg ? 0.5 : 0.28, helder: 1.6, a: 0.85 }); });
     }, (k) => k);
   },
+  // Een wolf sluipt voorbij en huilt. Dan valt het vel af, en staat daar de nar. Wie de nar is, blijft geheim.
+  async f_nar(s) {
+    const W = this.w, w = W.wolven[0], f = W.nar, e = W.extra, X = -1.2, Z = 9.2, y = W.grond(X, Z);
+    await s.knip({ p: [3.4, 2.1, 17.6], l: [-2.2, 1.6, 9], f: 38 }, () => { this.schoon2(); W.zetLampen(0.45); W.vuurdoel = 0.4; w.g.visible = true; w.g.scale.setScalar(1.05); W.loop(w, [[-11, 6.4], [-6, 8.4], [X, Z]], 2.9, 1); });
+    this.ui.onder('Daar sluipt een wolf door de straat.'); this.g.speel('sluipen'); e.color.set('#a9b8ff'); e.position.set(1, y + 3.4, Z + 4); e.intensity = 12; s.shot({ p: [2, 1.9, 16.2], l: [-1.4, 1.5, 9], f: 35 }, 4.6, (k) => k); await s.wacht(4);
+    W.draai(w, 0.55, 0.4); w.zetHuil(1); this.g.speel('huil'); await s.wacht(2.6); w.zetHuil(0); await s.wacht(0.5);
+    this.g.speel('plop'); w.g.visible = false; f.g.visible = true; f.loop = 0; f.g.position.set(X, y, Z); f.g.rotation.y = 0.4; W.schud = 0.12; W.fx.knal(X, y + 1.2, Z, ['#b98cf0', '#ffd766', '#ef7fa3', '#6fcf8a'], 60, 5); e.color.set('#ffd9a8'); e.intensity = 17;
+    for (let i = 0; i < 14; i++) W.fx.rook({ x: X + R(), y: y + 0.4 + Math.random(), z: Z + R(), vx: R() * 3, vz: R() * 3, vy: 0.6, rem: 2.4, kleur: '#8d8fa6', maat: 1.1, maat2: 2.6, leven: 1.2, a: 0.45, vorm: 1, draai: i });
+    this.ui.onder('Of toch niet?'); this.g.speel('goed'); f.doe('juich', W.t); s.shot({ p: [0.6, 2.2, 14.8], l: [X, 1.6, Z], f: 31 }, 3.6, (k) => k); await s.wacht(2.6); f.doe('zwaai', W.t); await s.wacht(1.6); f.doe(null, W.t); e.intensity = 0;
+  },
   // Een pijl vliegt door de deuropening van een huis naar buiten en blijft in de grond staan.
   async pijl(s, F, h) {
     const W = this.w; W.schud = 0.15; const [ax, ay, az] = F(1.4, 2.2, 3), [bx, by, bz] = F(-2.2, 0.35, 8.5);

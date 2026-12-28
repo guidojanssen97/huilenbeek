@@ -2,25 +2,12 @@
 import * as THREE from 'three';
 import { Bouwer, VERF, maakRng, lerp, klem, gloedSprite, glad, terugveer } from './util.js';
 import { hoogte } from './land.js';
+import { PLEKKEN as LIGGING } from '../ligging.js';
 
 const HOUT = '#4a3226', STEEN = '#8b857c';
 
-// Plekken: een binnenring en een buitenring, aan de voorkant open naar de camera.
-export const PLEKKEN = (() => {
-  const uit = [], g = Math.PI / 180;
-  const binnen = [180, 145, 215, 109, 251, 76, 284], buiten = [162, 198, 128, 232, 96, 264, 180, 74, 286];
-  binnen.forEach((a) => uit.push({ x: Math.sin(a * g) * 15.2, z: Math.cos(a * g) * 14.2 - 0.6, ring: 0, a }));
-  buiten.forEach((a) => uit.push({ x: Math.sin(a * g) * 25.5, z: Math.cos(a * g) * 23 - 0.8, ring: 1, a }));
-  uit[13] = { x: 9.5, z: -26, ring: 1, a: 160 }; // achter het plein staat de kerk
-  // Volgorde waarin plekken gevuld worden, zodat het dorp altijd in evenwicht is.
-  const orde = [0, 1, 2, 3, 4, 7, 8, 5, 6, 9, 10, 11, 12, 13, 14, 15];
-  return orde.map((i) => {
-    const p = uit[i];
-    p.y = hoogte(p.x, p.z);
-    p.draai = Math.atan2(-p.x * 0.92, 7 - p.z); // kijkt naar het plein en een beetje naar de kijker
-    return p;
-  });
-})();
+// Elke plek krijgt een hoogte en kijkt naar het plein en een beetje naar de kijker.
+export const PLEKKEN = LIGGING.map((p) => ({ ...p, y: hoogte(p.x, p.z), draai: Math.atan2(-p.x * 0.92, 7 - p.z) }));
 
 function dakpannen(b, rng, { w, d, y, h, over = 0.35, kleur, dik = 0.13, rijen = 9 }) {
   // Twee schuine vlakken met rijen pannen; nok loopt van voor naar achter.

@@ -23,6 +23,7 @@ export function scenes({ notities: N, ik, geest, roedel = 1 }) {
   // 2. waar je heen ging, 3. wat je daar zag
   if (jacht) S.push({ beeld: 'roedel', n: roedel, regels: [] }, jacht.hoe === 'raak' || jacht.hoe === 'leeg' ? { beeld: 'kijk', huis: jacht.plek, bij: jacht.raak || [], wolven: Math.min(3, roedel), donker: jacht.hoe === 'leeg', regels: [jacht] } : { beeld: 'afgeweerd', huis: jacht.plek, hoe: jacht.hoe, n: roedel, regels: [jacht] });
   else if (heb('toren')) S.push({ beeld: 'sterrenkamer', huis: 'toren', regels: alle('toren') }, { beeld: 'kijker', huis: ster?.plek, wie: ster?.wie, deed: ster?.deed, regels: [...alle('ster', 'erbij', 'raam'), ...rest] });
+  else if (heb('vel')) { S[0] = { beeld: 'bed', huis: basis, met, regels: saam }; S.push({ beeld: 'roedel', n: 1, regels: [heb('vel')] }, { beeld: 'maan', huis: basis, regels: rest }); }
   else if (heb('mee')) S.push({ beeld: 'aankomst', huis: basis, wie: [], donker: true, regels: alle('mee') }, { beeld: 'maan', huis: basis, regels: rest });
   else if (heb('slot')) { const n = heb('slot'); S.push({ beeld: 'slotdoen', huis: n.zelf ? mij : n.wie, regels: [n] }, { beeld: 'maan', huis: mij, regels: rest }); }
   else if (dicht) S.push({ beeld: 'aankomst', huis: dicht.wie, wie: wij, slot: true, regels: [dicht] }, { beeld: 'terug', regels: rest });

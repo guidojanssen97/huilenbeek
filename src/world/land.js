@@ -1,10 +1,12 @@
 // Het landschap: heuvels, beek, gras, bomen en rotsen.
+import { TOREN } from '../ligging.js';
 import * as THREE from 'three';
 import { Bouwer, VERF, verf, maakRng, ruis, fbm, glad, lerp, klem } from './util.js';
 
 export const beekZ = (x) => 21 + 3.2 * Math.sin(x * 0.055 + 0.6) + 1.4 * Math.sin(x * 0.13);
 export const PAD_X = 3.5; // hier steekt de weg de beek over
-export const TOREN = { x: 31, z: -21 }, MOLEN = { x: -34, z: -19 }, KERK = { x: -7, z: -33 }, HUT = { x: 31, z: 13 }, HOF = { x: -27, z: 9 }, ROTS = { x: 15, z: -47 };
+export { TOREN };
+export const MOLEN = { x: -34, z: -19 }, KERK = { x: -7, z: -33 }, HUT = { x: 31, z: 13 }, HOF = { x: -27, z: 9 }, ROTS = { x: 15, z: -47 };
 
 export function hoogte(x, z) {
   const r = Math.hypot(x, z);

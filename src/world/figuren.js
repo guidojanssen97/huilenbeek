@@ -51,6 +51,15 @@ export function maakPop(kleur, nr = 0, o = {}) {
   if (hoed === 'baret') { b.voeg(new THREE.SphereGeometry(0.42, 28, 14), kl, { p: [0.07, 1.86, -0.02], s: [1.05, 0.38, 1], r: [0, 0, -0.18], v: 0.015 }); b.voeg(new THREE.TorusGeometry(0.33, 0.035, 6, 28), donker, { p: [0.01, 1.77, -0.01], r: [Math.PI / 2, 0.1, 0], v: 0.02 });
     // een echte veer, die naar achteren krult
     if (o.veer !== false) { const vp = (t) => [0.3 + t * 0.26 - t * t * 0.02, 1.88 + t * 0.62 - t * t * 0.2, 0.16 - t * 0.3 - t * t * 0.28]; for (let i = 0; i < 9; i++) { const t = i / 9, p1 = vp(t), p2 = vp((i + 1) / 9), br = Math.sin((t + 0.12) * 2.75) * 0.1; b.balk(p1, p2, 0.022, '#fff7e6', { rond: true }); b.voeg(new THREE.SphereGeometry(1, 8, 6), '#f7efdc', { p: vp(t + 0.06), s: [br * 0.28, 0.055, br], r: [0.75 + t, 0.4, -0.4], vh: 0.12, v: 0.02 }); } } }
+  // narrenkap: drie zachte punten die omkrullen, elk met een belletje
+  if (hoed === 'nar') {
+    for (const k of [-1, 0, 1]) {
+      const c = k ? (k < 0 ? '#8d5fd0' : '#e2b83c') : '#cf4a4a', K = new THREE.CatmullRomCurve3((k ? [[k * 0.08, 1.8, 0], [k * 0.34, 2.12, 0], [k * 0.6, 2.16, 0], [k * 0.78, 1.9, 0]] : [[0, 1.85, 0], [0, 2.18, -0.06], [0, 2.26, -0.32], [0, 2.0, -0.55]]).map((p) => new THREE.Vector3(...p))), N = 11;
+      for (let i = 0; i < N; i++) { const p = K.getPoint(i / N).toArray(), d = 0.38 * (1 - i / N) + 0.1; b.balk(p, K.getPoint((i + 1) / N).toArray(), d, c, { rond: true, top: d / 2 - 0.013, z: 18, v: 0.01 }); b.voeg(new THREE.SphereGeometry(d / 2, 16, 10), c, { p, v: 0.01 }); }
+      b.bol(0.085, '#ffd766', { p: K.getPoint(1).toArray(), g: 0.35, d: 2 });
+    }
+    b.voeg(new THREE.SphereGeometry(0.37, 24, 12, 0, 6.2832, 0, 1.4), '#8d5fd0', { p: [0, 1.67, -0.02], v: 0.02 }); b.voeg(new THREE.TorusGeometry(0.355, 0.05, 7, 28), '#ffd766', { p: [0, 1.75, 0], r: [Math.PI / 2, 0, 0] });
+  }
   const hb = new Bouwer(rng), hoofd = new THREE.Group(), NEK = 1.36; Object.assign(hb, { pos: b.pos, kl: b.kl, gl: b.gl }); Object.assign(b, romp); hb.vervorm((v) => { v.y -= NEK; });
   if (o.extra) o.extra(b, rng);
   const mat = o.eigenMat ? verf({ mat: { transparent: true } }) : VERF;
@@ -117,6 +126,12 @@ export const vedel = (b, p = [-0.12, 1.12, 0.42]) => {
   const [x, y, z] = p; b.voeg(new THREE.SphereGeometry(0.17, 10, 7), '#a5502a', { p: [x, y, z], s: [1, 1.15, 0.4] }); b.voeg(new THREE.SphereGeometry(0.13, 10, 7), '#b55c30', { p: [x - 0.12, y + 0.17, z], s: [1, 1.1, 0.4] }); b.balk([x - 0.18, y + 0.25, z + 0.03], [x - 0.42, y + 0.6, z + 0.03], 0.055, '#2e1d18'); b.bol(0.05, '#2e1d18', { p: [x - 0.44, y + 0.62, z + 0.03] }); b.balk([x - 0.45, y - 0.1, z + 0.12], [x + 0.55, y + 0.22, z + 0.12], 0.025, '#e6d7b0');
 };
 export const maakSpeelman = () => maakPop('#7d5a86', 6, { hoed: 'baret', zoom: '#e8b7c9', armen: [[-0.5, 1.55, 0.44], [0.4, 1.32, 0.55]], extra: (b) => vedel(b) });
+// De nar: een kraag met punten en belletjes, en een wolvenvel dat van de schouders hangt.
+export const narrenpak = (b) => {
+  b.voeg(new THREE.TorusGeometry(0.3, 0.07, 6, 24), '#e2b83c', { p: [0, 1.28, 0.02], r: [Math.PI / 2, 0, 0] });
+  for (let i = 0; i < 8; i++) { const a = i * 0.785, r = 0.36, p = [Math.sin(a) * r, 1.12, Math.cos(a) * r]; b.voeg(new THREE.ConeGeometry(0.12, 0.3, 4), i % 2 ? '#8d5fd0' : '#e2b83c', { p, r: [Math.PI, 0, 0] }); b.bol(0.045, '#ffd766', { p: [p[0] * 1.02, 0.95, p[2] * 1.02], g: 0.35 }); }
+};
+export const maakNar = () => maakPop('#c94a4a', 0, { hoed: 'nar', huid: '#f5d2b0', zoom: '#ffd766', extra: narrenpak });
 export const maakKruidenvrouw = () => maakPop('#4f7a56', 4, { hoed: 'punt', zoom: '#a5f07a', haar: '#a8a29a', armen: [[-0.35, 1.0, 0.55], [0.25, 1.05, 0.6]], extra(b) { b.balk([-0.05, 1.5, 0.66], [0.05, 0.2, 1.05], 0.05, '#6b4a30', { rond: true }); } });
 
 // ---------- wolf ----------

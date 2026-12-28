@@ -9,7 +9,7 @@ import { LICHT, gloedTex, maakRng, lerp, klem, inUit, glad } from './util.js';
 import { maakGrond, maakPlein, maakRots, maakNatuur, hoogte, beekZ, PAD_X, TOREN, MOLEN, KERK, HUT, HOF, ROTS } from './land.js';
 import { maakHuis, PLEKKEN } from './huis.js';
 import * as G from './gebouwen.js';
-import { maakPop, maakWolf, maakWachter, maakSpeelman, maakKruidenvrouw, maakSchim, maakSlotenmaker, maakStroper, maakRaaf, maakSpook, maakPodium, maakGraf } from './figuren.js';
+import { maakPop, maakWolf, maakWachter, maakSpeelman, maakKruidenvrouw, maakSchim, maakSlotenmaker, maakStroper, maakNar, maakRaaf, maakSpook, maakPodium, maakGraf } from './figuren.js';
 import { maakLucht, MAAN, OCHTENDZON } from './lucht.js';
 import { maakAankleding, AANKLEED_PLEK } from './aankleding.js';
 import { maakFx } from './fx.js';
@@ -64,7 +64,7 @@ export class Wereld {
     this.huizen = PLEKKEN.map((_, i) => null); this.poppen = new Map(); this.figuren = new Set();
     // vaste nachtfiguranten
     this.wolven = [1.2, 1.12, 1.05, 1.1, 1.08, 1.15].map((k) => maakWolf(k)); this.wolven.forEach((w) => { w.g.visible = false; s.add(w.g); });
-    this.wachter = maakWachter(); this.speelman = maakSpeelman(); this.kruiden = maakKruidenvrouw(); this.slotenmaker = maakSlotenmaker(); this.stroper = maakStroper(); [this.wachter, this.speelman, this.kruiden, this.slotenmaker, this.stroper].forEach((q) => { q.g.visible = false; s.add(q.g); });
+    this.wachter = maakWachter(); this.speelman = maakSpeelman(); this.kruiden = maakKruidenvrouw(); this.slotenmaker = maakSlotenmaker(); this.stroper = maakStroper(); this.nar = maakNar(); [this.nar, this.wachter, this.speelman, this.kruiden, this.slotenmaker, this.stroper].forEach((q) => { q.g.visible = false; s.add(q.g); });
     this.schimmen = []; this.mantels = [];
     const hk = this.hut.ketel.localToWorld ? (this.hut.groep.updateMatrixWorld(true), this.hut.ketel.localToWorld(new THREE.Vector3(0, 0, 0))) : null; this.ketelPlek = hk;
     this.beeld = maakSterrenbeeld(); s.add(this.beeld.g);
@@ -222,7 +222,7 @@ export class Wereld {
     this.lantaarns.forEach((l, i) => { const q = this.lampen * n * (1 + 0.06 * Math.sin(t * 6 + i * 2)); l.mat.userData.licht.value = 0.1 + q; l.gloed.material.opacity = q * 0.75; l.plas.material.opacity = q * 0.5; });
     // figuren
     for (const q of this.poppen.values()) { if (q.pop.g.visible) q.pop.tik(t, q.loop); if (q.geest) { const f = q.geest.userData; q.geest.position.y = 0.55 + Math.sin(t * 0.9 + f.f) * 0.22; q.geest.rotation.y = Math.sin(t * 0.5 + f.f) * 0.6; f.a.value = (f.zicht || 0) * (f.op ? 0 : lerp(0.12, 0.95, n) * (0.8 + 0.2 * Math.sin(t * 1.3 + f.f))); q.spook.tik(t + f.f, 0); q.spook.zet(f.a.value, q.geest.getWorldPosition(this.tmp2 ||= new THREE.Vector3()).y, 0.62); } }
-    for (const f of [this.wachter, this.speelman, this.kruiden, this.slotenmaker, ...this.figuranten]) if (f.g.visible) f.tik(t, f.loop);
+    for (const f of [this.wachter, this.speelman, this.kruiden, this.slotenmaker, this.nar, ...this.figuranten]) if (f.g.visible) f.tik(t, f.loop);
     this.blikken(t); this.vogels.tik(t, n);
     this.wolven.forEach((w, i) => { if (!w.g.visible) return; w.tik(dt, t + i * 0.37, w.loop || 0); const P = w.g.position, r = w.g.rotation.y, s = w.g.scale.x;
       if (w.loop === 2 && Math.random() < dt * 26) this.fx.rook({ x: P.x + (Math.random() - 0.5), y: P.y + 0.1, z: P.z + (Math.random() - 0.5), vx: -Math.sin(r) * 1.5, vz: -Math.cos(r) * 1.5, vy: 0.7, rem: 1.6, kleur: '#7a5566', maat: 0.5, maat2: 1.9, leven: 0.9, a: 0.3, vorm: 1, draai: Math.random() * 6 });

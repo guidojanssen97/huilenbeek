@@ -12,8 +12,8 @@ import { terugblik } from './terugblik.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const POORT_Z = beekZ(PAD_X) + 8.5;
 const lijst = (n) => (n.length < 2 ? n[0] || '' : n.slice(0, -1).join(', ') + ' en ' + n[n.length - 1]);
-// Hoeveel wolven er op jacht waren, is de enige aanwijzing die het hele dorp krijgt.
-const sporen = (n) => (n ? `Er ${n > 1 ? 'liepen' : 'liep'} hier ${['', 'één wolf', 'twee wolven', 'drie wolven', 'vier wolven'][n] || `${n} wolven`} rond.` : n === 0 ? 'Er was geen wolf op straat.' : '');
+// Of er gejaagd is, hoort iedereen. Hoeveel wolven dat deden niet: dan zou een alibi te veel zeggen.
+const sporen = (aan) => (aan ? 'Vannacht is er gejaagd.' : 'Er was geen wolf op straat.');
 let poot;
 function pootbeeld() {
   if (poot) return poot; const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); x.fillStyle = '#fff';
@@ -61,7 +61,7 @@ export class Regie {
 
   schoon() {
     this.potenWeg?.();
-    const W = this.w; W.kijkNaar(null); for (const q of W.poppen.values()) { q.gb = (q.gb || 0) + 1; q.pop.doe(null, W.t); } for (const f of [W.wachter, W.speelman, W.kruiden, W.slotenmaker, W.stroper, ...W.figuranten, ...W.wolven]) { f.g.visible = false; f.loopId = (f.loopId || 0) + 1; f.loop = 0; }
+    const W = this.w; W.kijkNaar(null); for (const q of W.poppen.values()) { q.gb = (q.gb || 0) + 1; q.pop.doe(null, W.t); } for (const f of [W.wachter, W.speelman, W.kruiden, W.slotenmaker, W.stroper, W.nar, ...W.figuranten, ...W.wolven]) { f.g.visible = false; f.loopId = (f.loopId || 0) + 1; f.loop = 0; }
     W.wolven.forEach((x) => { x.zetHuil(0); x.zetZit(0); x.g.scale.setScalar(1.1); }); W.extra.intensity = 0; W.beeld.zet(0); W.toren.zetOpen(0); W.drift = 1; W.wind = 1; W.zetLampen(1); W.vuurdoel = 1; W.geestenWeg(); W.zetPodium(false); this.ui.daken?.(null);
     if (W.scherm.dicht > 0) W.zwart(false, 0.5); if (W.scherm.bloed) { const a = W.scherm.bloed; W.tween(1, (k) => (W.scherm.bloed = a * (1 - k))); }
     if (W.tijdNu === 'rood') W.naarTijd('nacht', 1); this.ui.leeg();
@@ -85,6 +85,30 @@ export class Regie {
   async s_rollen(s) {
     const W = this.w; this.gezichten(); W.naarTijd('schemer', 2); this.g.muziek('lobby'); this.ui.titel('Kijk wie je bent', 'Je rol staat op je telefoon. Laat hem aan niemand zien.', 0); s.shot('plein', 5);
     this.verzamel(s); await s.wacht(12); await s.shot({ p: [-6, 5.2, 19], l: [0, 2.2, -2], f: 38 }, 16); s.shot({ p: [6, 5.2, 19], l: [0, 2.2, -2], f: 38 }, 30);
+  }
+
+  // ---------- uitleg ----------
+  // Voor wie het spel voor het eerst speelt: in een klein minuutje een hele nacht en dag.
+  async s_uitleg(s) {
+    const W = this.w, T = 7.4, t = (a, b) => this.ui.titel(a, b, 0), lang = (k) => k; this.g.muziek('lobby'); this.gezichten(); W.naarTijd('schemer', 2); this.verzamel(s, true);
+    t('Welkom in Huilenbeek', 'Iedereen krijgt straks een geheime rol op de telefoon. Laat die aan niemand zien.'); W.shot({ p: [-2, 7.5, 30], l: [0, 3, -3], f: 37 }, 0); await s.shot({ p: [0.5, 5.4, 21], l: [0, 2.4, -2], f: 38 }, T, uit);
+    // een wolf op de rots
+    const w = W.wolven[0], rx = ROTS.x + 0.5, rz = ROTS.z + 2, ry = hoogte(rx, rz) + 0.1, cam = [rx + 6, ry - 1.1, rz + 24], een = this.st.samenstelling.wolven === 1;
+    await s.knip({ p: cam, l: [rx, ry + 1.7, rz], f: 22 }, () => { W.extra.intensity = 0; W.allesBinnen(); W.naarTijd('nacht', 0.1); this.ramen(0.85); w.g.visible = true; w.loop = 0; w.g.scale.setScalar(1.25); w.g.position.set(rx, ry - 0.05, rz); w.g.rotation.y = 1.25; });
+    this.g.muziek('wolven'); t(een ? 'Eén van jullie is een wolf' : `${['', '', 'Twee', 'Drie', 'Vier'][this.st.samenstelling.wolven] || this.st.samenstelling.wolven} van jullie zijn wolven`, een ? 'Die kiest elke nacht een prooi. De anderen moeten uitzoeken wie de wolf is.' : 'Zij kiezen elke nacht samen een prooi. De anderen moeten uitzoeken wie dat zijn.'); s.shot({ p: cam, l: [rx, ry + 2, rz], f: 17 }, T, lang); await s.wacht(1.4); this.g.speel('huil'); w.zetHuil(1); await s.wacht(3.6); w.zetHuil(0); await s.wacht(T - 5);
+    // lichtjes op het plein
+    await s.knip({ p: [-3.5, 6.4, 25], l: [0.5, 1.8, 0], f: 37 }, () => { this.schoon2(); W.zetLampen(0.6); W.vuurdoel = 0.55; [[-11, 6.5, 9, 5], [11, 3.4, -9, 7.6], [-8, 9.6, 11, 10.4]].forEach(([x, z, x2, z2], i) => { const f = W.schim(i); f.g.visible = true; f.g.position.set(x, W.grond(x, z), z); f.g.rotation.y = x < 0 ? 1.57 : -1.57; W.loop(f, [[x, z], [0, (z + z2) / 2 + 0.8], [x2, z2]], 1.9); }); });
+    this.g.muziek('sluip'); this.g.speel('sluipen'); t('’s Nachts kies jij wat je doet', 'Slapen, je verstoppen of bij iemand gaan kijken. Iedereen kiest tegelijk op de telefoon.'); await s.shot({ p: [2.5, 5.2, 22.5], l: [0, 1.7, 1], f: 37 }, T + 0.6, lang);
+    // een spoor is een aanwijzing
+    this.schoon2(); W.naarTijd('dageraad', 0.1); await this.poten(s, 'Een spoor of een glimp zegt iets, maar bewijst niets. En wolven liegen.', 'Onthoud goed wat je zag', T - 0.8);
+    await s.knip('plein', () => { this.potenWeg?.(); W.naarTijd('dag', 0.1); this.ramen(1); this.verzamel(s, true); }); this.g.muziek('dag'); t('Overdag praten jullie', 'Vertel wat je zag, of houd het voor je. Iets verzinnen mag ook.');
+    (async () => { for (let i = 0; i < 6 && s.nu(); i++) { const l = this.kring(), q = l[(i * 3 + 1) % l.length]; W.spreekt(q.id, 1.4); await s.wacht(1.25); } })(); await s.shot({ p: [-6, 5, 19], l: [0, 2.4, -2.5], f: 38 }, T, lang);
+    await s.knip({ p: [0.8, 5, 21.5], l: [0, 3, 0], f: 39 }, () => { W.naarTijd('schemer', 0.1); this.gezichten(); W.kijkNaar(null); }); this.g.muziek('stem'); t('Dan stemt het dorp', 'Wie de meeste stemmen krijgt, moet weg. Zijn alle wolven weg, dan wint het dorp. Zijn de wolven met meer dan de rest, dan winnen zij.'); s.shot({ p: [0, 5.4, 19], l: [0, 3, 0], f: 38 }, T + 1.4, lang); await this.stemvuur(s, this.kring()); await s.wacht(T - 1.6); this.wv.aan = 0;
+    if (this.heeft('nar')) {
+      const f = W.nar; await s.knip({ p: [0.8, 3, 14.6], l: [0, 1.75, 5.4], f: 32 }, () => { W.allesBinnen(); f.g.visible = true; f.loop = 0; f.g.position.set(0, W.grond(0, 5.6), 5.6); f.g.rotation.y = 0.1; W.extra.position.set(2.4, 4.6, 11); W.extra.intensity = 18; }); f.doe('juich', W.t); this.g.speel('goed');
+      t('Pas op voor de nar', 'De nar wil juist weggestuurd worden. Doet het dorp dat, dan wint de nar.'); s.shot({ p: [0.2, 2.7, 12.6], l: [0, 1.75, 5.4], f: 32 }, T, lang); for (let i = 0; i < 6; i++) { this.confetti(0, W.grond(0, 5.6) + 3.2, 5.2, 12); await s.wacht(T / 6); if (i === 3) f.doe('zwaai', W.t); } f.doe(null, W.t);
+    }
+    await s.klaar(W.zwart(true, 0.4)); this.ui.leeg(); this.schoon2(); this.gezien();
   }
 
   // ---------- burgemeester ----------
@@ -141,7 +165,7 @@ export class Regie {
   // vaste plekken. Eén gave per nacht, op volgorde van de ronde: zo blijft het kort en verraadt het niets.
   async s_brouw(s, d) {
     this.nachtBasis(); await this.f_schimmen(s, Math.min(15, d.buiten || 0)); this.g.muziek('nacht');
-    const G = [['sterrenkijker', 'f_sterren'], ['lantaarnwachter', 'f_wachter'], ['kruidenmenger', 'f_kruiden'], ['stroper', 'f_loer'], ['slotenmaker', 'f_slot']].filter(([r]) => this.heeft(r));
+    const G = [['sterrenkijker', 'f_sterren'], ['lantaarnwachter', 'f_wachter'], ['kruidenmenger', 'f_kruiden'], ['stroper', 'f_loer'], ['slotenmaker', 'f_slot'], ['nar', 'f_nar']].filter(([r]) => this.heeft(r));
     if (G.length) await this[G[(this.st.ronde - 1) % G.length][1]](s);
     await this.f_wolven(s); this.gezien(); await this.rustig(s);
   }
@@ -152,7 +176,7 @@ export class Regie {
     const eerste = Math.floor(this.lot(9) * 4); await s.knip(B[eerste][0], () => this.schoon2()); this.ui.onder(tekst);
     for (let i = eerste; s.nu(); i++) { await s.shot(B[i % 4][1], 9, (k) => k); await s.knip(B[(i + 1) % 4][0]); }
   }
-  schoon2() { const W = this.w; [W.wachter, W.speelman, W.kruiden, W.slotenmaker, W.stroper, ...W.figuranten, ...W.wolven].forEach((f) => { f.g.visible = false; f.loopId = (f.loopId || 0) + 1; f.loop = 0; }); W.extra.intensity = 0; W.beeld.zet(0); W.toren.zetOpen(0); if (W.scherm.bloed) W.scherm.bloed = 0; if (W.tijdNu === 'rood') W.naarTijd('nacht', 0.1); W.zetLampen(1); W.vuurdoel = 1; }
+  schoon2() { const W = this.w; [W.wachter, W.speelman, W.kruiden, W.slotenmaker, W.stroper, W.nar, ...W.figuranten, ...W.wolven].forEach((f) => { f.g.visible = false; f.loopId = (f.loopId || 0) + 1; f.loop = 0; }); W.extra.intensity = 0; W.beeld.zet(0); W.toren.zetOpen(0); if (W.scherm.bloed) W.scherm.bloed = 0; if (W.tijdNu === 'rood') W.naarTijd('nacht', 0.1); W.zetLampen(1); W.vuurdoel = 1; }
 
   // De doden staan op uit hun graf en zweven het dorp in. Waarheen, laat de tv niet zien.
   async f_geesten(s) {
@@ -233,8 +257,8 @@ export class Regie {
   // ---------- ochtend ----------
   async s_ochtend(s, d) {
     const W = this.w, l = d.weg; W.allesBinnen(); this.g.muziek('stil'); W.shot({ p: [-4, 10, 46], l: [0, 6.6, -8], f: 36 }, 0); s.shot('dorp', 7); W.naarTijd('dageraad', 6); this.ramen(1); await s.wacht(1.6); this.g.speel('haan'); this.ui.titel('De zon komt op', `Dag ${this.st.ronde}`, 3.6); await s.wacht(d.wolven ? 3.4 : 4.4);
-    if (d.wolven) { await this.poten(s, d.wolven); await s.knip('plein', () => this.potenWeg?.()); }
-    if (!l.length) { this.ui.titel('Iedereen is er nog', this.st.rustig ? 'De eerste nacht was veilig. Vanaf nu gaan de wolven op jacht.' : `Vannacht is er niemand gestorven. ${d.wolven === 0 ? sporen(0) : ''}`, 5); this.g.speel('goed'); if (Object.keys(d.raven || {}).length) { await s.wacht(2.2); await this.f_raven(s, d.raven); await s.knip('plein'); } this.g.muziek('dag'); for (const q of this.levend()) W.fx.knal(q.huis.groep.position.x, 7, q.huis.groep.position.z, ['#ffd27a', q.kleur], 16, 4); s.shot('plein', 6); await this.verzamel(s); this.kring().forEach((q, i) => W.wacht(i * 0.07).then(() => s.nu() && W.gebaar(q.id, 'juich', 2.2))); await s.wacht(2.4); await this.f_slapers(s); return this.gezien(); }
+    if (d.wolven) { await this.poten(s, sporen(true)); await s.knip('plein', () => this.potenWeg?.()); }
+    if (!l.length) { this.ui.titel('Iedereen is er nog', this.st.rustig ? 'De eerste nacht was veilig. Vanaf nu gaan de wolven op jacht.' : `Vannacht is er niemand gestorven. ${d.wolven === false ? sporen(false) : ''}`, 5); this.g.speel('goed'); if (Object.keys(d.raven || {}).length) { await s.wacht(2.2); await this.f_raven(s, d.raven); await s.knip('plein'); } this.g.muziek('dag'); for (const q of this.levend()) W.fx.knal(q.huis.groep.position.x, 7, q.huis.groep.position.z, ['#ffd27a', q.kleur], 16, 4); s.shot('plein', 6); await this.verzamel(s); this.kring().forEach((q, i) => W.wacht(i * 0.07).then(() => s.nu() && W.gebaar(q.id, 'juich', 2.2))); await s.wacht(2.4); await this.f_slapers(s); return this.gezien(); }
     this.g.muziek('droef');
     // Wie op dezelfde plek door de wolven gevonden is, krijgt samen één scène.
     const plekken = new Map(); for (const x of l) if (x.oorzaak === 'wolf') plekken.set(x.plek, [...(plekken.get(x.plek) || []), x]);
@@ -258,9 +282,10 @@ export class Regie {
     for (const [i, x] of wie.entries()) { const q = this.q(x.id); this.ui.kaart({ naam: this.naam(x.id), kleur: q.kleur, rol: x.rol, tekst: `Vermoord door de wolven. Gevonden ${waar(plek, (id) => this.naam(id), x.id)}.` }); this.g.speel('weg'); this.ziel(q, F((i % 3 - 1) * 0.9, 3.4, 2.4)); await s.wacht(i ? 3.8 : 5); W.zetWeg(x.id); }
     this.ui.kaart(null); if (h && !wie.some((x) => x.id === plek)) h.zetLicht(1); await s.wacht(0.4);
   }
-  // Verse pootafdrukken dwars over het plein: voor elke wolf die op jacht was één spoor. Het plein is van iedereen, dus je ziet niet waar ze vandaan komen.
-  async poten(s, wolven) {
-    const W = this.w, n = Math.min(4, wolven), M = 13, groep = new THREE.Group(), geo = new THREE.PlaneGeometry(0.74, 0.74).rotateX(-Math.PI / 2), P = [];
+  // Verse pootafdrukken dwars over het plein: één spoor voor elke wolf die nog leeft, ook als er minder op jacht waren.
+  // Het plein is van iedereen, dus je ziet niet waar ze vandaan komen.
+  async poten(s, onder, kop = 'Verse pootafdrukken', duur = 3) {
+    const W = this.w, n = Math.min(4, this.aantalWolven()), M = 13, groep = new THREE.Group(), geo = new THREE.PlaneGeometry(0.74, 0.74).rotateX(-Math.PI / 2), P = [];
     await s.knip({ p: [3.2, 4.6, 17.5], l: [0, 0.6, 8.4], f: 40 }, () => {
       W.scene.add(groep); for (let i = 0; i < n; i++) for (let j = 0; j < M; j++) {
         const u = j / (M - 1), bocht = (q) => 10.6 - i * 1.25 + Math.sin(q * 4 + i * 1.7) * 0.32, x = lerp(-5.6, 5.8, u), dx = 0.1, a = Math.atan2(-(bocht(u + dx) - bocht(u)), 11.4 * dx) - Math.PI / 2, z = bocht(u) + (j % 2 ? 0.24 : -0.24);
@@ -268,7 +293,7 @@ export class Regie {
       }
       this.potenWeg = () => { groep.removeFromParent(); geo.dispose(); P.forEach(([m]) => m.dispose()); this.potenWeg = null; };
     });
-    s.shot({ p: [2.4, 4.1, 16.6], l: [0.4, 0.5, 8.6], f: 38 }, 4, uit); this.g.speel('poten'); this.ui.titel('Verse pootafdrukken', sporen(wolven), 3); s.tween(2.6, (k) => P.forEach(([m, t]) => (m.opacity = 0.9 * klem((k * 2.6 - t) / 0.18))), (x) => x); await s.wacht(3.3);
+    s.shot({ p: [2.4, 4.1, 16.6], l: [0.4, 0.5, 8.6], f: 38 }, 4, uit); this.g.speel('poten'); this.ui.titel(kop, onder, duur); s.tween(2.6, (k) => P.forEach(([m, t]) => (m.opacity = 0.9 * klem((k * 2.6 - t) / 0.18))), (x) => x); await s.wacht(duur + 0.3);
   }
   // Eén huis waar iemand niet meer opendoet.
   async verlies(s, x) {
@@ -316,16 +341,21 @@ export class Regie {
     if (x.rol === 'wolf') { // vermomming valt af
       this.g.speel('omslag'); W.schud = 0.35; W.fx.knal(gx, gy + 1.2, gz, ['#ff6a4a', '#ffd27a'], 70, 6); for (let i = 0; i < 26; i++) W.fx.rook({ x: gx + (Math.random() - 0.5), y: gy + 0.6 + Math.random(), z: gz + (Math.random() - 0.5), vx: (Math.random() - 0.5) * 4, vz: (Math.random() - 0.5) * 4, vy: 1, rem: 2.4, kleur: '#4a3a55', maat: 1.6, maat2: 3.6, leven: 1.8, a: 0.55, vorm: 1, draai: i }); T.visible = false; const w = W.wolven[0]; w.g.visible = true; w.g.position.copy(T.position); w.g.rotation.y = 0.75; await s.wacht(0.5); w.zetHuil(1); this.g.speel('huil'); this.ui.kaart({ naam: this.naam(x.id), kleur: q.kleur, rol: x.rol, tekst: 'Onder de mantel zat een vacht.' }); await s.wacht(4); w.zetHuil(0); await s.wacht(0.4); W.loop(w, [[gx, gz], [gx - 4, gz + 3], [gx - 16, gz + 12]], 10, 2); await s.wacht(1.6);
     }
+    else if (x.rol === 'nar') { // precies wat de nar wilde
+      this.g.speel('goed'); this.ui.kaart({ naam: this.naam(x.id), kleur: q.kleur, rol: x.rol, tekst: 'Precies wat de nar wilde. De nar wint, en de wolven zijn er nog.' });
+      for (let i = 0; i < 5; i++) { W.gebaar(x.id, 'juich'); if (i % 2) this.g.speel('plop'); this.confetti(gx, gy + 3, gz, 34); await s.wacht(0.95); } W.gebaar(x.id, 'zwaai'); await s.wacht(0.8); W.loop(q, [[gx, gz], [gx - 2, gz + 3], [gx - 9, gz + 9]], 4.4); await s.wacht(1.8);
+    }
     else { this.g.speel('weg'); this.ui.kaart({ naam: this.naam(x.id), kleur: q.kleur, rol: x.rol, tekst: x.rol ? 'Geen wolf. Het dorp heeft zich vergist.' : 'De poort valt dicht. Niemand weet wie dit echt was.' }); await s.wacht(2.6); W.loop(q, [[gx, gz], [gx - 2, gz + 3], [gx - 9, gz + 9]], 3); await s.wacht(2.4); }
     this.ui.kaart(null); T.visible = false; q.loopId++; W.zetWeg(x.id); for (const y of d.weg.slice(1)) await this.verlies(s, y); await s.wacht(0.3); this.gezien();
   }
+  confetti(x, y, z, n) { const W = this.w; for (let i = 0; i < n; i++) W.fx.licht({ x: x + (Math.random() - 0.5) * 3, y: y + Math.random() * 1.4, z: z + (Math.random() - 0.5) * 2, vx: (Math.random() - 0.5) * 2.4, vy: -0.7 - Math.random(), vz: (Math.random() - 0.5) * 1.6, wieg: 1, kleur: ['#b98cf0', '#ffd766', '#ef7fa3', '#6fcf8a'][i % 4], maat: 0.36, maat2: 0.26, leven: 3, helder: 1.05 }); }
   draaiNaar(q, v) { const p = q.pop.g.position; return this.w.draai(q, Math.atan2(v.x - p.x, v.z - p.z)); }
 
   // ---------- einde ----------
   async s_einde(s, d) {
     // Eerst het feest en de rollen, daarna vanzelf één keer de terugblik.
     if (!this.st.fase.data.gezien && this.st.terugblik?.length) s.wacht(13).then(() => this.ui.blikVraag(true));
-    const W = this.w, win = d.winnaars.map((id) => this.q(id)).filter(Boolean); W.allesBinnen();
+    const W = this.w, nar = this.st.spelers.find((p) => p.rol === 'nar')?.id, win = d.winnaars.filter((id) => d.kant === 'dorp' || id !== nar || d.winnaars.length < 2 || d.kant === 'geliefden').map((id) => this.q(id)).filter(Boolean); W.allesBinnen();
     const kring = (l) => l.forEach((q, i) => { q.pop.g.visible = true; q.buiten = true; W.zetPop(q, ...W.kringPlek(i, l.length)); });
     if (d.kant === 'dorp') { W.naarTijd('nacht', 5); this.ramen(1); this.g.muziek('feest'); kring(win); s.shot({ p: [0, 7, 34], l: [0, 8.5, -8], f: 42 }, 5); const K = ['#ff6a5a', '#ffd766', '#7fd0ff', '#b98cf0', '#8df08a', '#ff9ac0']; for (let i = 0; s.nu(); i++) { win.forEach((q, j) => W.gebaar(q.id, (i + j) % 4 ? 'juich' : null)); if (i < 60 || i % 3 === 0) this.vuurpijl((Math.random() - 0.5) * 44, 17 + Math.random() * 8, -14 - Math.random() * 18, K[i % 6]); await s.wacht(0.75 + Math.random() * 0.4); if (i === 8) s.shot({ p: [-4, 11, 46], l: [0, 9.5, -8], f: 40 }, 20); } }
     if (d.kant === 'wolven') { W.naarTijd('rood', 4); s.tween(4, (k) => (W.scherm.bloed = k * 0.8)); this.g.muziek('wolven'); for (const q of W.poppen.values()) q.huis.zetLicht(0); W.zetLampen(0.2); W.vuurdoel = 0.5; W.extra.color.set('#ffb09a'); W.extra.position.set(1, 5, 13); W.extra.intensity = 26; const P = [[-3.4, 3, 0.7], [3.6, 2.6, -0.7], [-5.6, -1.2, 1.2], [5.6, -1.6, -1.2], [-2.7, -4.6, 0.5], [2.9, -4.8, -0.5]], roedel = W.wolven.slice(0, Math.max(1, win.length)); roedel.forEach((w, i) => { const [x, z, a] = P[i]; w.g.visible = true; w.g.position.set(x, W.grond(x, z), z); w.g.rotation.y = a * 0.4; w.zetZit(1); }); s.shot({ p: [0, 2.8, 13.5], l: [0, 3.4, -6], f: 46 }, 6); for (let i = 0; s.nu(); i++) { await s.wacht(1.6); this.g.speel('huil'); for (const j of [i, i + 1]) roedel[j % roedel.length].zetHuil(1); await s.wacht(4); roedel.forEach((w) => w.zetHuil(0)); await s.wacht(4); if (i === 1) s.shot({ p: [-9, 7, 34], l: [0, 6, -8], f: 38 }, 20); } }
