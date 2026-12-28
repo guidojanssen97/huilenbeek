@@ -255,3 +255,8 @@ button:focus-visible,input:focus-visible{outline:3px solid #8fb8ff;outline-offse
 @keyframes zzz { 0% { transform: translate(0, 0) scale(.4); opacity: 0; } 25% { opacity: .95; } 100% { transform: translate(46px, -62px) scale(1.15); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .zzz i { animation: none; opacity: .8; } .zzz i:nth-child(2) { left: 56px; bottom: 26px; } .zzz i:nth-child(3) { left: 78px; bottom: 52px; } }
 .slaap p { background: rgba(13, 17, 52, .72); border-radius: 14px; padding: 10px 14px; margin: 0; }
+/* In de uitleg vooraf moet de tekst van een afstand goed te lezen zijn. */
+.titel.uitleg span { max-width: 74%; padding: calc(var(--u) * .7) calc(var(--u) * 1.8); border-radius: calc(var(--u) * 1.2); background: #0b1233d9; font-size: calc(var(--u) * 2.7); line-height: 1.28; text-wrap: balance; }
+.titel.laagte { top: auto; bottom: 5%; }
+.titel.laagte b { font-size: calc(var(--u) * 5.6); }
+.regels .nacht p { margin-top: 6px; }

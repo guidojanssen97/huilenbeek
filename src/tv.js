@@ -43,7 +43,7 @@ export class Tv {
   vernieuw() {
     const st = (this.st = this.spel.openbaar()), f = st.fase; if (this.aantal != null && st.spelers.length > this.aantal && f.naam === 'lobby') this.geluid.speel('erbij'); this.aantal = st.spelers.length; this.regie.update(st); this.lobby(st); this.eind(st); this.blik.zet(st);
     this.knopStop.textContent = f.naam === 'lobby' ? 'Dorp leegmaken' : 'Stoppen'; this.knopStop.hidden = f.naam === 'einde' || (f.naam === 'lobby' && !st.spelers.length); if (this.stopEl && (f.naam === 'einde' || f.naam === 'lobby') && f.id !== this.sf) this.stopEl.remove(); this.sf = f.id;
-    this.klokEl.classList.toggle('aan', ['verkiezing', 'dag', 'stem'].includes(f.naam)); const l = st.spelers.filter((p) => p.leeft).length; this.klokEl.children[1].textContent = f.naam === 'dag' ? `${st.klaar.length} van ${l} ${st.rustig ? 'zijn klaar voor de nacht' : 'willen stemmen'}` : ['stem', 'verkiezing'].includes(f.naam) ? `${st.klaar.length} van ${l} hebben gestemd` : '';
+    this.titelEl.classList.toggle('uitleg', f.naam === 'uitleg'); this.klokEl.classList.toggle('aan', ['verkiezing', 'dag', 'stem'].includes(f.naam)); const l = st.spelers.filter((p) => p.leeft).length; this.klokEl.children[1].textContent = f.naam === 'dag' ? `${st.klaar.length} van ${l} ${st.rustig ? 'zijn klaar voor de nacht' : 'willen stemmen'}` : ['stem', 'verkiezing'].includes(f.naam) ? `${st.klaar.length} van ${l} hebben gestemd` : '';
     try { if (!this.code) return; localStorage.setItem('hb-spel', JSON.stringify({ code: this.code, t: Date.now(), s: this.spel.s })); } catch {}
   }
 
@@ -61,7 +61,7 @@ export class Tv {
   // ---------- door de regie gebruikt ----------
   gezien(id) { this.spel.gezien(id); }
   leeg() { clearTimeout(this.tt); this.titelEl.classList.remove('aan'); this.onderEl.classList.remove('aan'); this.kaart(null); this.tel = null; }
-  titel(a, b = '', duur = 4) { this.titelEl.children[0].textContent = a; this.titelEl.children[1].textContent = b; this.titelEl.classList.add('aan'); clearTimeout(this.tt); if (duur) this.tt = setTimeout(() => this.titelEl.classList.remove('aan'), duur * 1000); this.zeg(`${a}. ${b}`); }
+  titel(a, b = '', duur = 4, laag = false) { this.titelEl.classList.toggle('laagte', laag); this.titelEl.children[0].textContent = a; this.titelEl.children[1].textContent = b; this.titelEl.classList.add('aan'); clearTimeout(this.tt); if (duur) this.tt = setTimeout(() => this.titelEl.classList.remove('aan'), duur * 1000); this.zeg(`${a}. ${b}`); }
   onder(t) { this.onderEl.textContent = t; this.onderEl.classList.add('aan'); this.zeg(t); }
   zeg(t) { if (!this.st?.opties.voorlezen || !window.speechSynthesis || !this.geluid.aan) return; const u = new SpeechSynthesisUtterance(t); u.lang = 'nl-NL'; u.rate = 0.92; u.pitch = 0.85; const s = speechSynthesis.getVoices().find((v) => v.lang.startsWith('nl')); if (s) u.voice = s; u.onstart = () => this.geluid.demp(true); u.onend = u.onerror = () => { if (this.spr === u) this.geluid.demp(false); }; this.spr = u; speechSynthesis.cancel(); speechSynthesis.speak(u); }
   kaart(k) {

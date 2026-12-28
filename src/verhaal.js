@@ -46,6 +46,8 @@ export function verhaal(r, spelers) {
     else if (r.raak) zeg('beet', `${naam(r.raak)} werd gedood door ${n === 1 ? 'de wolf' : 'de wolven'}.`, { wie: r.raak });
     else zeg('mis', r.slot === r.doel ? 'Maar daar zat de deur op slot.' : r.licht === r.doel ? `Maar daar brandde de lantaarn. ${ze} ${n === 1 ? 'droop' : 'dropen'} af.` : r.gemist ? `Maar ${hij} zat goed verstopt.` : 'Maar daar was niemand.', { plek: r.doel });
   } else if (wolven) zeg('stil', r.rustig ? 'In de eerste nacht gingen de wolven nog niet op jacht.' : 'De wolven gingen niet op jacht.');
+  const nar = doet('nar', 'vel');
+  if (nar) zeg('extra', `${naam(nar)} sloop als nar in een wolvenvel om het huis.`, { wie: nar });
   // Soms treft het noodlot iemand twee keer. Sterven kan maar één keer.
   const dood = new Set(uit.filter((b) => b.k === 'beet' || b.k === 'schot').map((b) => b.wie));
   if (r.pijl && !r.raakt) zeg(dood.has(r.pijl) ? 'extra' : 'schot', dood.has(r.pijl) ? `${met('stroper')} raakte ${naam(r.pijl)} ook nog met een pijl.` : `${met('stroper')} schoot ${naam(r.pijl)} neer.`, { van: spelers.find((q) => q.rol === 'stroper')?.id, wie: r.pijl });
@@ -53,7 +55,7 @@ export function verhaal(r, spelers) {
   if (r.gif) zeg(dood.has(r.gif) ? 'extra' : 'gif', `${met('kruidenmenger')} vergiftigde ${naam(r.gif)}${dood.has(r.gif) ? ' ook nog' : ''}.`, { wie: r.gif });
   for (const d of r.dood || []) if (d.oorzaak === 'liefde') zeg('liefde', `${naam(d.id)} stierf samen met de geliefde.`, { wie: d.id });
   if (!r.rustig && r.dood && !r.dood.length) zeg('rust', 'Die nacht stierf er niemand.');
-  if (r.stem) { const w = r.stem[0]; zeg('dag', (w ? `Overdag stuurde het dorp ${naam(w)} weg: ${EEN[p(w).rol] || 'de ' + p(w).rol}.` : 'Overdag stuurde het dorp niemand weg.') + (r.moe?.length ? ` ${lijst(r.moe.map(naam))} ${r.moe.length === 1 ? 'had' : 'hadden'} zich verslapen en kon${r.moe.length === 1 ? '' : 'den'} niet stemmen.` : ''), { wie: w || null }); }
+  if (r.stem) { const w = r.stem[0]; zeg('dag', (w ? `Overdag stuurde het dorp ${naam(w)} weg: ${EEN[p(w).rol] || 'de ' + p(w).rol}.` : 'Overdag stuurde het dorp niemand weg.') + (w && p(w).rol === 'nar' ? ' Precies wat de nar wilde.' : '') + (r.moe?.length ? ` ${lijst(r.moe.map(naam))} ${r.moe.length === 1 ? 'had' : 'hadden'} zich verslapen en kon${r.moe.length === 1 ? '' : 'den'} niet stemmen.` : ''), { wie: w || null }); }
   return uit;
 }
 

@@ -90,7 +90,7 @@ export class Regie {
   // ---------- uitleg ----------
   // Voor wie het spel voor het eerst speelt: in een klein minuutje een hele nacht en dag.
   async s_uitleg(s) {
-    const W = this.w, T = 7.4, t = (a, b) => this.ui.titel(a, b, 0), lang = (k) => k; this.g.muziek('lobby'); this.gezichten(); W.naarTijd('schemer', 2); this.verzamel(s, true);
+    const W = this.w, T = 7.4, t = (a, b) => this.ui.titel(a, b, 0, true), lang = (k) => k; this.g.muziek('lobby'); this.gezichten(); W.naarTijd('schemer', 2); this.verzamel(s, true);
     t('Welkom in Huilenbeek', 'Iedereen krijgt straks een geheime rol op de telefoon. Laat die aan niemand zien.'); W.shot({ p: [-2, 7.5, 30], l: [0, 3, -3], f: 37 }, 0); await s.shot({ p: [0.5, 5.4, 21], l: [0, 2.4, -2], f: 38 }, T, uit);
     // een wolf op de rots
     const w = W.wolven[0], rx = ROTS.x + 0.5, rz = ROTS.z + 2, ry = hoogte(rx, rz) + 0.1, cam = [rx + 6, ry - 1.1, rz + 24], een = this.st.samenstelling.wolven === 1;
@@ -103,7 +103,7 @@ export class Regie {
     this.schoon2(); W.naarTijd('dageraad', 0.1); await this.poten(s, 'Een spoor of een glimp zegt iets, maar bewijst niets. En wolven liegen.', 'Onthoud goed wat je zag', T - 0.8);
     await s.knip('plein', () => { this.potenWeg?.(); W.naarTijd('dag', 0.1); this.ramen(1); this.verzamel(s, true); }); this.g.muziek('dag'); t('Overdag praten jullie', 'Vertel wat je zag, of houd het voor je. Iets verzinnen mag ook.');
     (async () => { for (let i = 0; i < 6 && s.nu(); i++) { const l = this.kring(), q = l[(i * 3 + 1) % l.length]; W.spreekt(q.id, 1.4); await s.wacht(1.25); } })(); await s.shot({ p: [-6, 5, 19], l: [0, 2.4, -2.5], f: 38 }, T, lang);
-    await s.knip({ p: [0.8, 5, 21.5], l: [0, 3, 0], f: 39 }, () => { W.naarTijd('schemer', 0.1); this.gezichten(); W.kijkNaar(null); }); this.g.muziek('stem'); t('Dan stemt het dorp', 'Wie de meeste stemmen krijgt, moet weg. Zijn alle wolven weg, dan wint het dorp. Zijn de wolven met meer dan de rest, dan winnen zij.'); s.shot({ p: [0, 5.4, 19], l: [0, 3, 0], f: 38 }, T + 1.4, lang); await this.stemvuur(s, this.kring()); await s.wacht(T - 1.6); this.wv.aan = 0;
+    await s.knip({ p: [0.8, 5, 21.5], l: [0, 3, 0], f: 39 }, () => { W.naarTijd('schemer', 0.1); this.gezichten(); W.kijkNaar(null); }); this.g.muziek('stem'); t('Dan stemt het dorp', 'Wie de meeste stemmen krijgt, moet weg. Zijn alle wolven weg, dan wint het dorp. Zijn de wolven in de meerderheid, dan winnen zij.'); s.shot({ p: [0, 5.4, 19], l: [0, 3, 0], f: 38 }, T + 1.4, lang); await this.stemvuur(s, this.kring()); await s.wacht(T - 1.6); this.wv.aan = 0;
     if (this.heeft('nar')) {
       const f = W.nar; await s.knip({ p: [0.8, 3, 14.6], l: [0, 1.75, 5.4], f: 32 }, () => { W.allesBinnen(); f.g.visible = true; f.loop = 0; f.g.position.set(0, W.grond(0, 5.6), 5.6); f.g.rotation.y = 0.1; W.extra.position.set(2.4, 4.6, 11); W.extra.intensity = 18; }); f.doe('juich', W.t); this.g.speel('goed');
       t('Pas op voor de nar', 'De nar wil juist weggestuurd worden. Doet het dorp dat, dan wint de nar.'); s.shot({ p: [0.2, 2.7, 12.6], l: [0, 1.75, 5.4], f: 32 }, T, lang); for (let i = 0; i < 6; i++) { this.confetti(0, W.grond(0, 5.6) + 3.2, 5.2, 12); await s.wacht(T / 6); if (i === 3) f.doe('zwaai', W.t); } f.doe(null, W.t);
