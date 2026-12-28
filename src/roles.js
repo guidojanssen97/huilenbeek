@@ -8,7 +8,7 @@ export const ROLES = {
   dorpeling: {
     naam: 'Dorpeling', kant: 'dorp', kleur: '#d9a441',
     kort: 'Je hebt alleen je gezond verstand.',
-    uitleg: 'Kies elke nacht wat je doet: slapen, je thuis verstoppen of naar het huis van een ander gaan. Daar kom je alleen binnen als je een vraag goed hebt. Is de bewoner weg, dan zie je waar het spoor heen loopt. Maar wie op pad gaat, kan zich verslapen en dan telt diens stem niet. Slaap je thuis, dan telt je stem altijd en zie je soms door het raam een glimp van een wolf. Verstop je je, dan vinden de wolven je niet, maar telt je stem de volgende dag niet.',
+    uitleg: 'Kies elke nacht wat je doet: slapen, je thuis verstoppen of naar het huis van een ander gaan. Daar kom je alleen binnen als je een vraag goed hebt. Is de bewoner weg, dan zie je waar het spoor heen loopt. Ga je twee nachten achter elkaar op pad, dan verslaap je je en mag je die dag niet meepraten en niet stemmen. Slaap je thuis, dan rust je uit en zie je soms door het raam een glimp van een wolf. Verstop je je, dan vinden de wolven je niet, maar telt je stem de volgende dag niet.',
   },
   sterrenkijker: {
     naam: 'Sterrenkijker', kant: 'dorp', kleur: '#7fa8ff',

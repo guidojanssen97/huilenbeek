@@ -24,7 +24,7 @@ De nacht bestaat uit twee delen.
 
 **Deel 1: je plan.** Iedereen kiest tegelijk op de eigen telefoon:
 
-- slapen: je stem telt de volgende dag altijd, en soms word je wakker en zie je door het raam een glimp van een wolf;
+- slapen: je rust uit, zodat je je niet verslaapt, en soms word je wakker en zie je door het raam een glimp van een wolf;
 - je verstoppen in je eigen huis: je ziet wie er binnenkomt en de wolven vinden je niet, maar je stem telt de volgende dag niet;
 - naar het huis van een ander gaan: je ziet bij naam wie er is, maar niet welke rol iemand heeft. Is de bewoner weg, dan zie je naar welk huis het spoor loopt;
 - je eigen gave: de sterrentoren, een huis bewaken, een deur op slot doen of op jacht gaan.
@@ -44,7 +44,7 @@ Verder geldt:
 7. Een glimp bestaat uit twee namen, of drie vanaf 7 spelers. Eén daarvan is echt een wolf. Per nacht ziet hooguit één iemand die thuis slaapt, in de toren zit of op de loer ligt zo'n glimp door het raam.
 8. 's Ochtends hoort iedereen wie er dood is en waar diegene gevonden is. De pootafdrukken op het plein tonen hoeveel wolven er op jacht waren.
 9. Er is 1 wolf tot en met 5 spelers, 2 tot en met 8, 3 tot en met 12, 4 tot en met 15 en 5 bij 16. De spelleider kan dit aanpassen.
-10. Wie 's nachts op pad was, verslaapt zich in één op de vier gevallen. Dan telt diens stem niet, en alleen diegene weet dat. Dit geldt ook voor wolven op jacht en voor wie met een gave buiten was. Leest de burgemeester op een briefje dat iemand niet stemde, dan sliep diegene dus niet gewoon thuis.
+10. Wie twee nachten achter elkaar buiten het eigen huis was, verslaapt zich. De tv maakt 's ochtends bekend wie dat zijn. Zij praten en stemmen die dag niet mee en beginnen daarna weer uitgerust. Dit geldt ook voor wolven op jacht en voor wie met een gave buiten was, maar niet voor de laatste wolf. De rustige eerste nacht telt niet mee. Leest de burgemeester op een briefje dat iemand niet stemde, dan had diegene zich verstopt. Een burgemeester die zich versliep, krijgt die dag geen briefje.
 
 ### Rustig begin
 

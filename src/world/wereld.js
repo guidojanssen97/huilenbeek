@@ -173,6 +173,17 @@ export class Wereld {
     l.forEach((r, i) => this.wacht(i * 0.18).then(() => { const p = r.g.position.clone(), h = r.g.rotation.y; this.tween(3.4, (k) => { r.zet(1); r.g.position.set(p.x + Math.sin(h) * k * 14 - k * k * 16, p.y + k * 15, p.z + Math.cos(h) * k * 9 - k * k * 30); r.g.rotation.y = h + k * 2.4; }, (x) => x * x * 0.4 + x * 0.6).then(() => { this.scene.remove(r.g); this.vertrek = this.vertrek.filter((q) => q !== r); }); }));
   }
 
+  // ---------- wie zich versliep ----------
+  // Boven het dak van een verslaper zweven de hele dag z'jes omhoog.
+  zetSlapers(ids) {
+    const nu = (this.slapers ||= new Map()); for (const [id, l] of nu) if (!ids.includes(id)) { l.forEach((z) => { this.scene.remove(z); z.material.dispose(); }); nu.delete(id); }
+    if (!this.zbeeld && ids.length) { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.font = '700 104px Lees, sans-serif'; x.textAlign = 'center'; x.lineWidth = 12; x.lineJoin = 'round'; x.strokeStyle = '#2b2f5e'; x.fillStyle = '#f2f5ff'; x.strokeText('z', 64, 90); x.fillText('z', 64, 90); this.zbeeld = new THREE.CanvasTexture(c); this.zbeeld.colorSpace = THREE.SRGBColorSpace; }
+    for (const id of ids) if (!nu.has(id) && this.poppen.has(id)) nu.set(id, [0, 1, 2].map(() => { const z = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.zbeeld, transparent: true, depthWrite: false, fog: false })); this.scene.add(z); return z; }));
+  }
+  tikSlapers(t) {
+    this.slapers?.forEach((l, id) => { const q = this.poppen.get(id); if (!q) return; const p = q.huis.groep.position; l.forEach((z, i) => { const u = (t * 0.2 + i / 3 + q.plek * 0.13) % 1; z.position.set(p.x + 0.4 + u * 2.4 + Math.sin(u * 6) * 0.25, p.y + q.huis.hoog + 0.5 + u * 4.4, p.z + 1.6); z.scale.setScalar(1.1 + u * 2); z.material.opacity = Math.sin(u * Math.PI) * 0.95; }); });
+  }
+
   // ---------- geesten in het dorp ----------
   // Laat een doorschijnende geest over een pad zweven, met een sliert licht achter zich aan.
   zweef(kleur, nr, punten, duur, { groot = 1.2, fase = 0 } = {}) {
@@ -188,7 +199,7 @@ export class Wereld {
     const g = (q.graf = maakGraf(q.kleur, n)), sp = (q.spook = maakSpook(q.kleur, q.plek)), ge = (q.geest = sp.g); ge.scale.setScalar(0.62); ge.userData.a = { value: 0 }; this.hof.groep.add(g, ge); g.position.set(pl[0], 0.05, pl[1]); ge.position.set(pl[0], 0.6, pl[1] + 0.5); ge.userData.f = n * 1.7; ge.userData.a.value = 0; if (!direct) { g.scale.setScalar(0.001); this.tween(1.4, (k) => g.scale.setScalar(Math.max(0.001, k))); }
     this.tween(direct ? 0.01 : 3, (k) => (ge.userData.zicht = k)); return q;
   }
-  terugZetten() { this.ravenWeg(true); this.geestenWeg(); for (const q of this.poppen.values()) { if (q.graf) { this.hof.groep.remove(q.graf, q.geest); q.graf = q.geest = null; } q.weg = false; q.huis.zetLicht(1); q.huis.breek(false); q.pop.g.scale.setScalar(1); } this.allesBinnen(); }
+  terugZetten() { this.zetSlapers([]); this.ravenWeg(true); this.geestenWeg(); for (const q of this.poppen.values()) { if (q.graf) { this.hof.groep.remove(q.graf, q.geest); q.graf = q.geest = null; } q.weg = false; q.huis.zetLicht(1); q.huis.breek(false); q.pop.g.scale.setScalar(1); } this.allesBinnen(); }
 
   naarScherm(v) { const p = v.clone().project(this.cam); return { x: (p.x * 0.5 + 0.5) * this.w, y: (-p.y * 0.5 + 0.5) * this.h, z: p.z, d: v.distanceTo(this.cam.position) }; }
 
@@ -216,7 +227,7 @@ export class Wereld {
     this.wolven.forEach((w, i) => { if (!w.g.visible) return; w.tik(dt, t + i * 0.37, w.loop || 0); const P = w.g.position, r = w.g.rotation.y, s = w.g.scale.x;
       if (w.loop === 2 && Math.random() < dt * 26) this.fx.rook({ x: P.x + (Math.random() - 0.5), y: P.y + 0.1, z: P.z + (Math.random() - 0.5), vx: -Math.sin(r) * 1.5, vz: -Math.cos(r) * 1.5, vy: 0.7, rem: 1.6, kleur: '#7a5566', maat: 0.5, maat2: 1.9, leven: 0.9, a: 0.3, vorm: 1, draai: Math.random() * 6 });
       if (w.loop !== 2 && Math.sin(t * 2.6 + i * 2) > 0.55 && Math.random() < dt * 22) { const v = w.nek.getWorldPosition(this.tmp ||= new THREE.Vector3()); this.fx.rook({ x: v.x + Math.sin(r) * 0.8 * s, y: v.y - 0.1, z: v.z + Math.cos(r) * 0.8 * s, vx: Math.sin(r) * 0.9, vz: Math.cos(r) * 0.9, vy: 0.3, rem: 1.4, kleur: '#c9c3e6', maat: 0.14, maat2: 0.8, leven: 1.1, a: 0.045, vorm: 1, draai: Math.random() * 6 }); } }); this.raven.forEach((r) => r.tik(t)); this.vertrek?.forEach((r) => r.tik(t));
-    this.beeld.tik(t); this.kleed.tik(t, n); if (this.podium.g.visible) this.podium.tik(t);
+    this.tikSlapers(t); this.beeld.tik(t); this.kleed.tik(t, n); if (this.podium.g.visible) this.podium.tik(t);
     this.fx.H(this.h * this.renderer.getPixelRatio() / (2 * Math.tan((this.cam.fov * Math.PI) / 360))); this.fx.tik(dt, t, n, this.wind, this.cam.position);
     L.pas(this.scene, t, this.renderer, LICHT.uRand.value); L.u.bloed.value = this.scherm.bloed;
     // camera met lichte ademhaling

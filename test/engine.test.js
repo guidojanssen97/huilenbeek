@@ -179,16 +179,20 @@ test('door het raam ziet hooguit één thuisblijver een glimp, en daar zit altij
     assert.ok(!JSON.stringify(s.openbaar()).includes('raam'));
   }
 });
-test('wie op pad was kan zich verslapen, ook een jagende wolf, en wie thuis sliep nooit', () => {
-  let moe = 0, wolf = 0; for (let i = 0; i < 200; i++) {
-    const g = maak(7, ['wolf', 'dorpeling', 'dorpeling', 'dorpeling', 'dorpeling', 'dorpeling', 'dorpeling'], i), { s } = g;
-    nacht(g, { kies: { p0: { wat: 'jacht', wie: 'p2' }, p3: { wat: 'bezoek', wie: 'p0' }, p4: { wat: 'bezoek', wie: 'p3' } } });
-    for (const x of ['p1', 'p5', 'p6']) assert.ok(s.telt(x)); if (!s.telt('p3')) moe++; if (!s.telt('p0')) wolf++;
-    assert.equal(nota(s, 'p3', 'weg').naar, 'p2', 'het spoor van de wolf'); assert.equal(nota(s, 'p4', 'weg').naar, 'p0'); assert.ok(!JSON.stringify(s.openbaar()).includes('moe'));
-  }
-  assert.ok(moe > 25 && moe < 80 && wolf > 25 && wolf < 80, `${moe} ${wolf}`);
-  const g = maak(7, ['wolf', ...Array(6).fill('dorpeling')]), { s } = g; naarStem(g, []); s.s.moe = ['p3']; const id = s.s.fase.id;
-  assert.equal(s.voorSpeler('p3').ik.slaapt, 'moe'); s.invoer('p3', { fase: id, keus: ['p5'] }); g.klok.t += 90000; s.tik(); assert.deepEqual(s.s.fase.data.weg, []);
+test('wie twee nachten op rij op pad is verslaapt zich, zwijgt en stemt niet, en het dorp weet dat', () => {
+  const g = maak(9, ['wolf', 'wolf', ...Array(7).fill('dorpeling')]), { s, klok } = g, uit = { p0: { wat: 'jacht', wie: 'p8' }, p1: { wat: 'thuis' }, p8: { wat: 'wakker' }, p3: { wat: 'bezoek', wie: 'p0' }, p4: { wat: 'bezoek', wie: 'p5' } };
+  nacht(g, { kies: uit }); assert.equal(nota(s, 'p3', 'weg').naar, 'p8', 'het spoor van de wolf'); assert.deepEqual(s.openbaar().moe, []);
+  s.nieuweNacht(); nacht(g, { kies: { ...uit, p4: { wat: 'thuis' } } }); assert.deepEqual(s.openbaar().moe.sort(), ['p0', 'p3'], 'ook de wolf op jacht');
+  s.naarStemmen(); const id = s.s.fase.id; assert.equal(s.vraag('p3'), null); assert.ok(!s.invoer('p3', { fase: id, keus: ['p5'] })); assert.ok(s.speler('p3').leeft);
+  for (const p of s.levend) if (!['p0', 'p3'].includes(p.id)) s.invoer(p.id, { fase: id, niemand: true }); s.tik(); assert.equal(s.s.fase.naam, 'uitslag', 'op slapers wacht niemand');
+  s.nieuweNacht(); nacht(g, { kies: { ...uit, p4: { wat: 'bezoek', wie: 'p5' } } }); assert.deepEqual(s.openbaar().moe, [], 'na het verslapen ben je weer uitgerust');
+  s.nieuweNacht(); s.gezien(s.s.fase.id); assert.deepEqual(s.openbaar().moe, []); assert.ok(s.voorSpeler('p4').ik.laat && !s.voorSpeler('p5').ik.laat, 'alleen wie het aangaat ziet de waarschuwing');
+  assert.ok(!JSON.stringify(s.openbaar()).includes('laat'));
+});
+test('de laatste wolf verslaapt zich niet van de jacht, en een slapend dorp gaat meteen door', () => {
+  let g = maak(6, ['wolf', ...Array(5).fill('dorpeling')]), { s } = g; const j = { p0: { wat: 'jacht', wie: 'p5' }, p5: { wat: 'wakker' } };
+  nacht(g, { kies: j }); s.nieuweNacht(); nacht(g, { kies: j }); assert.deepEqual(s.openbaar().moe, []); assert.ok(!s.speler('p0').laat);
+  s.s.moe = s.levend.map((p) => p.id); s.gezien(s.s.fase.id); assert.equal(s.s.fase.naam, 'nacht');
 });
 test('wie zich verstopt, wordt niet gevonden', () => {
   const g = maak(6, ['wolf', 'dorpeling', 'dorpeling', 'dorpeling', 'dorpeling', 'dorpeling']), { s } = g;

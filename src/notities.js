@@ -28,7 +28,7 @@ export function zin(n, naam) {
     case 'grom': return 'Je hoorde gegrom. Er kwam een wolf binnen.';
     case 'gezocht': return 'Iets sloop snuivend door je huis. Je hield je adem in en werd niet gevonden.';
     case 'wakker': { const h = n.nest ? `het huis van ${w}` : 'je eigen huis'; return n.loer ? `Je lag de hele nacht op de loer in ${h}.` : `Je verstopte je in ${h} en bleef de hele nacht wakker. Overdag slaap je, dus je stem telt dan niet.`; }
-    case 'brief': return `Stembriefje van dag ${n.ronde}: ${w} ${n.op === null ? 'heeft niet gestemd. Diegene sliep die nacht dus niet gewoon thuis.' : n.op === '-' ? 'stemde op niemand.' : `stemde op ${naam(n.op)}.`}`;
+    case 'brief': return `Stembriefje van dag ${n.ronde}: ${w} ${n.op === null ? 'heeft niet gestemd. Diegene had zich die nacht dus verstopt.' : n.op === '-' ? 'stemde op niemand.' : `stemde op ${naam(n.op)}.`}`;
     case 'bezoek': return `Je ging kijken in het huis van ${w}.`;
     case 'licht': return n.zelf ? 'Je bewaakte je eigen huis.' : `Je bewaakte het huis van ${w}.`;
     case 'slot': return n.zelf ? 'Je deed je eigen deur op slot.' : `Je deed het huis van ${w} op slot. Niemand kon erin of eruit.`;
@@ -81,13 +81,13 @@ export function verdenk(spel, id) {
   const rest = Math.max(1, W - vast.length), S = Object.fromEntries(kan.map((x) => [x, 0]));
   // Eigen notities en andermans woorden, per nacht.
   const eigen = (ik.notities || []).filter((n) => n.k !== 'brief' || n.op === null).map((n) => ({ van: id, n })), Z = [...eigen, ...(s.gezegd || []).filter((z) => z.van !== id)], R = [];
-  for (const k of s.kroniek || []) if (k.nacht) R.push({ r: k.ronde, H: k.wolven || 0, plek: k.nacht.find((d) => d.oorzaak === 'wolf')?.plek, Z: Z.filter((z) => z.n.ronde === k.ronde) });
+  for (const k of s.kroniek || []) if (k.nacht) R.push({ r: k.ronde, moe: [...(k.moe || []), ...((s.kroniek.find((x) => x.ronde === k.ronde + 1) || {}).moe || [])], wist: k.moe || [], H: k.wolven || 0, plek: k.nacht.find((d) => d.oorzaak === 'wolf')?.plek, Z: Z.filter((z) => z.n.ronde === k.ronde) });
   const geest = new Set((ik.notities || []).filter((n) => n.k === 'zweef').map((n) => n.ronde)), leefde = (x, r) => { const p = spel.speler(x); return p.leeft || p.weg.ronde >= r; };
   const boven = (n, k) => { let u = 1; for (let i = 0; i < k; i++) u = (u * (n - i)) / (i + 1); return n < k ? 0 : u; };
   const past = (c) => {
     let w = 1; const in_ = (x) => c.includes(x);
-    for (const { r, H, plek, Z } of R) {
-      const elders = new Set(), weg = new Set(), thuis = new Set(), buiten = new Set(), zei = new Set(), op = new Set(), stil = new Set(), kwijt = new Set();
+    for (const { r, H, plek, moe, wist, Z } of R) {
+      const elders = new Set(), weg = new Set(), thuis = new Set(), buiten = new Set(), zei = new Set(), stil = new Set(), kwijt = new Set();
       for (const { van, n } of Z) {
         if (['thuis', 'stil', 'langs', 'gezocht'].includes(n.k) && !n.nest) zei.add(van); else if (['erbij', 'weg', 'dicht', 'vlucht', 'leeg'].includes(n.k)) buiten.add(van);
         if (n.k === 'stil' || n.k === 'langs' || n.k === 'gezocht') stil.add(van);
@@ -97,8 +97,7 @@ export function verdenk(spel, id) {
           // Een geest en de stroper zien ook wolven die aanvallen. Voor een gewone gast blijven die onzichtbaar.
           if (daar && ((van === id && geest.has(r)) || (n.k === 'langs' && spel.speler(van).rol === 'stroper'))) w *= L.some(in_) ? 1 : 0.3; else L.forEach((x) => elders.add(x));
         } else if (n.k === 'weg') { (n.naar ? weg : kwijt).add(n.wie); if (n.naar === 'toren') { if (plek !== 'toren') w *= in_(n.wie) ? 0.5 : 1; } else if (n.naar && plek) { if (n.naar === plek) w *= in_(n.wie) ? 1 : 0.35; else elders.add(n.wie); } }
-        else if (n.k === 'dicht') elders.add(n.wie);
-        else if (n.k === 'brief') op.add(n.wie);
+        else if (n.k === 'dicht' || n.k === 'brief') elders.add(n.wie);
         else if (n.k === 'slot' && !n.zelf) { if (H) elders.add(n.wie); else w *= in_(n.wie) ? 1 : 0.6; }
         else if (n.k === 'ster') { if (n.gave) w *= in_(n.wie) ? 0.01 : 1; else if (n.deed === 'toren') w *= in_(n.wie) ? 1 : 0.1; else if (n.deed !== 'huis') elders.add(n.wie); else { weg.add(n.wie); if (daar) w *= in_(n.wie) ? 1 : 0.35; else if (plek) elders.add(n.wie); } }
         else if (['vlucht', 'raam', 'grom'].includes(n.k) && n.wie) w *= L.some(in_) ? 1 : 0.02;
@@ -108,8 +107,9 @@ export function verdenk(spel, id) {
       const roedel = c.filter((x) => leefde(x, r)), over = roedel.filter((x) => !elders.has(x)); if (H) w *= boven(over.length, H) / Math.max(1, boven(roedel.length, H)) || 0.01;
       // Zegt een onschuldige dat hij thuis was terwijl het huis leeg was? Dat klopt bijna nooit.
       // Wie vertelt waar hij dan wel was, staat sterker.
-      // Wie niet stemde, sliep niet gewoon thuis.
-      for (const x of op) w *= in_(x) ? 1 : thuis.has(x) && !stil.has(x) ? 0.15 : 0.8;
+      // Wie zich versliep, was buiten. Beweert die later thuis te zijn geweest, dan klopt dat niet.
+      for (const x of moe) if (!in_(x) && thuis.has(x)) w *= 0.05;
+      for (const x of wist) w *= in_(x) ? (roedel.length === 1 ? 0.3 : 1) : 0.7;
       // Weg zonder spoor kan alleen als iemand zich verstopte. Zegt die iets anders, dan liegt een van de twee.
       for (const x of kwijt) w *= in_(x) ? 0.5 : stil.has(x) ? 1 : thuis.has(x) ? 0.04 : buiten.has(x) ? 0.1 : 0.7;
       for (const x of weg) w *= in_(x) ? (zei.has(x) ? 0.6 : buiten.has(x) ? 0.35 : 0.5) : thuis.has(x) ? 0.04 : buiten.has(x) ? 0.9 : 0.4;
