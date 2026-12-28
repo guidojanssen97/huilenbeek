@@ -19,6 +19,8 @@ const MIN_STAP = 50 * SEC;
 const GEEST_STAP = 40 * SEC;
 const SCHOON = () => ({ vermoedens: [], weg: null, notities: [], gehad: [], zeg: [] });
 
+// De kans dat iemand zich verslaapt na een nacht op pad. Diens stem telt dan niet.
+const VERSLAAP = 0.25;
 export class Spel {
   constructor({ rng = Math.random, now = Date.now, staat = null } = {}) {
     this.rng = rng;
@@ -42,6 +44,8 @@ export class Spel {
   get geesten() { return this.s.spelers.filter((p) => !p.leeft); }
   // Wie vannacht wakker bleef, is de dag erna te moe om te stemmen. Dit hoort niemand.
   // De stroper is het gewend: die ligt elke nacht op de loer en stemt overdag gewoon mee.
+  // Wie vandaag niet kan stemmen: wie zich verstopte, en wie zich na een nacht op pad versliep.
+  telt(id) { return !this.isWakker(id) && !this.s.moe?.includes(id); }
   isWakker(id) { return this.s.wakker.includes(id) && this.speler(id)?.rol !== 'stroper'; }
   // Een rustig begin: eerst elkaar leren kennen, daarna pas jagen, vergiftigen en wegsturen.
   get rustig() { return this.s.opties.rustig !== false && this.s.ronde === 1; }
@@ -123,7 +127,7 @@ export class Spel {
     const { wolven, bijzonder, dorpelingen } = this.samenstelling();
     const beker = this.schud([...Array(wolven).fill('wolf'), ...bijzonder, ...Array(dorpelingen).fill('dorpeling')]);
     s.spelers.forEach((p, i) => Object.assign(p, { rol: beker[i], leeft: true, ...SCHOON() }));
-    Object.assign(s, { ronde: 0, geliefden: null, nest: null, laatsteLicht: null, laatsteSlot: null, drank: { red: true, gif: true }, pijl: true, kroniek: [], waar: {}, jacht: [], gezegd: [], wakker: [], burgemeester: null, log: [], terugblik: [], winnaar: null });
+    Object.assign(s, { ronde: 0, geliefden: null, nest: null, laatsteLicht: null, laatsteSlot: null, drank: { red: true, gif: true }, pijl: true, kroniek: [], waar: {}, jacht: [], gezegd: [], wakker: [], moe: [], burgemeester: null, log: [], terugblik: [], winnaar: null });
     this.ga('rollen', {}, 60);
     return { ok: true };
   }
@@ -131,7 +135,7 @@ export class Spel {
     const s = this.s;
     s.spelers = s.spelers.filter((p) => p.bot || p.online !== false);
     s.spelers.forEach((p) => Object.assign(p, { rol: null, leeft: true, ...SCHOON() }));
-    Object.assign(s, { ronde: 0, geliefden: null, nest: null, kroniek: [], waar: {}, jacht: [], gezegd: [], wakker: [], burgemeester: null, log: [], terugblik: [], winnaar: null });
+    Object.assign(s, { ronde: 0, geliefden: null, nest: null, kroniek: [], waar: {}, jacht: [], gezegd: [], wakker: [], moe: [], burgemeester: null, log: [], terugblik: [], winnaar: null });
     this.ga('lobby');
   }
   // Alles afsluiten: iedereen gaat weg en het dorp begint leeg. De code blijft gelijk, dus telefoons kunnen meteen weer meedoen.
@@ -304,7 +308,7 @@ export class Spel {
   kiesBurgemeester(na) { this.ga('verkiezing', { na, eerste: !this.s.burgemeester }, this.s.opties.stemtijd); }
   eindeVerkiezing() {
     const s = this.s, f = s.fase, tel = {};
-    for (const [van, [op]] of Object.entries(f.keus)) if (!this.isWakker(van)) tel[op] = (tel[op] || 0) + 1;
+    for (const [van, [op]] of Object.entries(f.keus)) if (this.telt(van)) tel[op] = (tel[op] || 0) + 1;
     const max = Math.max(0, ...Object.values(tel)), top = max ? Object.keys(tel).filter((k) => tel[k] === max) : this.levend.map((p) => p.id);
     const wie = top[Math.floor(this.rng() * top.length)];
     s.burgemeester = wie; this.boek().burg = wie;
@@ -312,13 +316,13 @@ export class Spel {
     this.ga('gekozen', { wie, lot: top.length > 1, na: f.data.na, eerste: f.data.eerste });
   }
   // Na elke stemming ziet de burgemeester het briefje van één willekeurige ander. Wie te laat
-  // was, telt niet mee: 'niet gestemd' betekent zo altijd dat iemand wakker is gebleven.
+  // was, telt niet mee: 'niet gestemd' betekent zo altijd dat iemand niet gewoon thuis sliep.
   briefje(konden, keus) {
     const b = this.burgemeester; if (!b) return;
-    const kan = konden.filter((id) => id !== b && (this.isWakker(id) || keus[id]));
+    const kan = konden.filter((id) => id !== b && (!this.telt(id) || keus[id]));
     if (!kan.length) return;
     const wie = kan[Math.floor(this.rng() * kan.length)];
-    this.speler(b).notities.push({ k: 'brief', ronde: this.s.ronde, wie, op: this.isWakker(wie) ? null : keus[wie][0] });
+    this.speler(b).notities.push({ k: 'brief', ronde: this.s.ronde, wie, op: !this.telt(wie) ? null : keus[wie][0] });
   }
 
   // ---------- nacht ----------
@@ -412,6 +416,8 @@ export class Spel {
     const gasten = sr && s.pijl && !this.rustig ? l.filter((p) => waar[p.id] === waar[sr.id] && !s.wakker.includes(p.id) && !mee.includes(p.id) && (!jagers.includes(p) || p.id === voorop)).map((p) => p.id) : [];
     this.onthoud({ plan, stuk, jagers, mee, wit, doel, spoor, gemist, raak: prooi[0] || null, licht, slot, vlucht });
     this.schrijfNotities({ plan, wat, stuk, doel, prooi, licht, slot, vlucht, ster, voorop, mee, wit, gemist, jagers: jagers.map((p) => p.id) });
+    // Wie de nacht buiten doorbracht, kan zich verslapen. Dat geldt voor iedereen, dus ook voor wolven op jacht.
+    s.moe = this.rustig ? [] : l.filter((p) => waar[p.id] !== B(p) && this.rng() < VERSLAAP).map((p) => p.id);
     // Hoeveel mensen er echt de straat op gingen. Alleen dit aantal gaat naar de tv; wie jaagt, telt niet mee.
     const buiten = l.filter((p) => stuk[p.id] === 'dicht' || (wat[p.id] === 'slot' ? slot !== B(p) : wat[p.id] !== 'jacht' && waar[p.id] !== B(p))).length;
     this.ga('brouw', { prooi, doel, licht, buiten, gasten, grom: !!voorop, jagers: jagers.map((p) => p.id) }, s.opties.nachttijd);
@@ -451,7 +457,7 @@ export class Spel {
         if (gemist && doel === h) schrijf('gezocht');
       } else {
         schrijf(w, w === 'licht' ? { wie: h, zelf: h === id } : { wie: h });
-        if (h !== id && h !== lief && !bij.includes(h)) schrijf('weg', { wie: h });
+        if (h !== id && h !== lief && !bij.includes(h)) schrijf('weg', { wie: h, ...(waar[h] && waar[h] !== h ? { naar: waar[h] } : {}) });
         if (bij.length) schrijf('erbij', { wie: this.schud(bij), plek: h }); else schrijf('leeg', lief ? { samen: true } : {});
       }
       if (vlucht.includes(id)) schrijf('vlucht', { plek: h, ...this.glimp(id, jagers, prooi, lief) });
@@ -466,9 +472,9 @@ export class Spel {
     for (const p of this.geesten) this.geestNotities(p, plan[p.id]);
     for (const p of l) this.bedenkPraat(p, jagers.includes(p.id) || mee.includes(p.id), prooi.length ? doel : null);
   }
-  // Wie vlucht, ving in het donker een glimp op: twee namen (drie in een groot dorp), en een daarvan is echt een wolf.
+  // Wie vlucht, ving in het donker een glimp op: twee namen (drie vanaf zeven spelers), en een daarvan is echt een wolf.
   glimp(id, jagers, prooi, lief) {
-    const w = this.schud(jagers.filter((x) => x !== lief))[0], a = this.schud(this.levend.filter((q) => q.id !== id && q.id !== lief && !prooi.includes(q.id) && !jagers.includes(q.id) && this.s.waar[q.id] !== this.s.waar[id]).map((q) => q.id)).slice(0, this.s.spelers.length > 10 ? 2 : 1);
+    const w = this.schud(jagers.filter((x) => x !== lief))[0], a = this.schud(this.levend.filter((q) => q.id !== id && q.id !== lief && !prooi.includes(q.id) && !jagers.includes(q.id) && this.s.waar[q.id] !== this.s.waar[id]).map((q) => q.id)).slice(0, this.s.spelers.length > 6 ? 2 : 1);
     return w && a.length ? { wie: this.schud([w, ...a]) } : {};
   }
   // Een geest ziet iedereen die in een huis is, bij naam en zonder rol. Zijn de wolven
@@ -479,7 +485,7 @@ export class Spel {
     if (k.wat !== 'bezoek') return schrijf('hof');
     const h = k.wie, bij = this.levend.filter((q) => s.waar[q.id] === h && !s.wakker.includes(q.id)).map((q) => q.id);
     schrijf('zweef', { wie: h });
-    if (!bij.includes(h)) schrijf('weg', { wie: h });
+    if (!bij.includes(h)) schrijf('weg', { wie: h, ...(s.waar[h] && s.waar[h] !== h ? { naar: s.waar[h] } : {}) });
     if (bij.length) schrijf('erbij', { wie: this.schud(bij), plek: h }); else schrijf('leeg');
   }
   // Wat een computerspeler hierover bij het vuur zou zeggen. Wolven liegen.
@@ -490,7 +496,7 @@ export class Spel {
       z = z.filter((n) => !(n.k === 'weg' && maat(n.wie)));
       if (jaagt) {
         const niet = this.schud(this.levend.filter((q) => q.id !== p.id && !maat(q.id)).map((q) => q.id));
-        z = [this.rng() < 0.65 || !niet.length ? { k: 'thuis', ronde: s.ronde } : { k: 'weg', ronde: s.ronde, wie: niet[0] }];
+        z = [this.rng() < 0.85 || !niet.length ? { k: 'thuis', ronde: s.ronde } : { k: 'weg', ronde: s.ronde, wie: niet[0] }];
         if (z[0].k === 'thuis' && niet.length > 1 && this.rng() < 0.15) z.unshift({ k: 'raam', ronde: s.ronde, wie: niet.slice(0, 2) });
       }
     }
@@ -533,7 +539,7 @@ export class Spel {
     // Iedereen hoort wie er dood is en waar diegene gevonden is.
     const uit = this.laatGaan(weg).map((d) => ({ ...d, plek: s.waar[d.id] }));
     const film = s.terugblik?.find((x) => x.ronde === s.ronde);
-    if (film) Object.assign(film, { red, gif, pijl, raakt, dood: uit.map(({ id, oorzaak }) => ({ id, oorzaak })) });
+    if (film) Object.assign(film, { red, gif, pijl, raakt, moe: (s.moe || []).filter((id) => this.speler(id).leeft), dood: uit.map(({ id, oorzaak }) => ({ id, oorzaak })) });
     this.boek().nacht = uit.map(({ id, oorzaak, plek }) => ({ id, oorzaak, plek }));
     // De pootafdrukken: iedereen hoort hoeveel wolven er op jacht waren, niet wie of waarvandaan.
     const wolven = this.rustig ? null : (this.boek().wolven = f.data.jagers.length);
@@ -586,7 +592,7 @@ export class Spel {
     const levend = this.levend.map((p) => p.id), konden = f.data.uit || levend;
     // Stemmen is anoniem: vanaf hier bestaan alleen nog aantallen. Een stem van wie wakker bleef telt
     // niet mee, en in een herstemming is '-' blanco.
-    for (const [van, [op]] of Object.entries(f.keus)) if (!this.isWakker(van) && !(f.data.uit && op === '-')) tel[op] = (tel[op] || 0) + 1;
+    for (const [van, [op]] of Object.entries(f.keus)) if (this.telt(van) && !(f.data.uit && op === '-')) tel[op] = (tel[op] || 0) + 1;
     const max = Math.max(0, ...Object.values(tel));
     const top = Object.keys(tel).filter((k) => tel[k] === max);
     const { '-': niemand = 0, ...open } = tel, data = { tel: open, weg: [] };
@@ -661,7 +667,7 @@ export class Spel {
     o.films = terugblik?.length || 0;
     if (!p) return { ...o, ik: null };
     const ik = { id, rol: p.rol, leeft: p.leeft, vraag: this.vraag(id), keus: f.keus?.[id] || null, klaar: !!f.klaar?.[id] };
-    if (p.leeft && this.isWakker(id) && ['verkiezing', 'stem'].includes(f.naam)) ik.slaapt = true;
+    if (p.leeft && !this.telt(id) && ['verkiezing', 'stem'].includes(f.naam)) ik.slaapt = this.isWakker(id) ? 'wakker' : 'moe';
     if (p.rol === 'wolf') {
       ik.roedel = this.metRol('wolf').map((q) => q.id);
       if (f.naam === 'kies' && p.leeft) ik.roedelKeus = Object.fromEntries(this.levend.filter((q) => q.rol === 'wolf' && f.keus[q.id]?.wat === 'jacht').map((q) => [q.id, f.keus[q.id].wie]));

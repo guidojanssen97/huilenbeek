@@ -52,6 +52,6 @@ export function verhaal(r, spelers) {
   if (r.gif) zeg(dood.has(r.gif) ? 'extra' : 'gif', `${met('kruidenmenger')} vergiftigde ${naam(r.gif)}${dood.has(r.gif) ? ' ook nog' : ''}.`, { wie: r.gif });
   for (const d of r.dood || []) if (d.oorzaak === 'liefde') zeg('liefde', `${naam(d.id)} stierf samen met de geliefde.`, { wie: d.id });
   if (!r.rustig && r.dood && !r.dood.length) zeg('rust', 'Die nacht stierf er niemand.');
-  if (r.stem) { const w = r.stem[0]; zeg('dag', w ? `Overdag stuurde het dorp ${naam(w)} weg: ${EEN[p(w).rol] || 'de ' + p(w).rol}.` : 'Overdag stuurde het dorp niemand weg.', { wie: w || null }); }
+  if (r.stem) { const w = r.stem[0]; zeg('dag', (w ? `Overdag stuurde het dorp ${naam(w)} weg: ${EEN[p(w).rol] || 'de ' + p(w).rol}.` : 'Overdag stuurde het dorp niemand weg.') + (r.moe?.length ? ` ${lijst(r.moe.map(naam))} ${r.moe.length === 1 ? 'had' : 'hadden'} zich verslapen en kon${r.moe.length === 1 ? '' : 'den'} niet stemmen.` : ''), { wie: w || null }); }
   return uit;
 }

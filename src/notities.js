@@ -28,7 +28,7 @@ export function zin(n, naam) {
     case 'grom': return 'Je hoorde gegrom. Er kwam een wolf binnen.';
     case 'gezocht': return 'Iets sloop snuivend door je huis. Je hield je adem in en werd niet gevonden.';
     case 'wakker': { const h = n.nest ? `het huis van ${w}` : 'je eigen huis'; return n.loer ? `Je lag de hele nacht op de loer in ${h}.` : `Je verstopte je in ${h} en bleef de hele nacht wakker. Overdag slaap je, dus je stem telt dan niet.`; }
-    case 'brief': return `Stembriefje van dag ${n.ronde}: ${w} ${n.op === null ? 'heeft niet gestemd. Dan bleef diegene die nacht wakker.' : n.op === '-' ? 'stemde op niemand.' : `stemde op ${naam(n.op)}.`}`;
+    case 'brief': return `Stembriefje van dag ${n.ronde}: ${w} ${n.op === null ? 'heeft niet gestemd. Diegene sliep die nacht dus niet gewoon thuis.' : n.op === '-' ? 'stemde op niemand.' : `stemde op ${naam(n.op)}.`}`;
     case 'bezoek': return `Je ging kijken in het huis van ${w}.`;
     case 'licht': return n.zelf ? 'Je bewaakte je eigen huis.' : `Je bewaakte het huis van ${w}.`;
     case 'slot': return n.zelf ? 'Je deed je eigen deur op slot.' : `Je deed het huis van ${w} op slot. Niemand kon erin of eruit.`;
@@ -36,7 +36,7 @@ export function zin(n, naam) {
     case 'dicht': return `Je wilde naar het huis van ${w}, maar de deur zat op slot. Je ging terug naar huis.`;
     case 'sleutel': return 'Je hoorde een sleutel draaien. Je deur zat de hele nacht op slot.';
     case 'toren': return 'Je was in de sterrentoren.';
-    case 'weg': return `${Kap(w)} was nergens te zien.`;
+    case 'weg': return n.naar ? `${Kap(w)} was weg. Het spoor liep naar ${n.naar === 'toren' ? 'de sterrentoren' : `het huis van ${naam(n.naar)}`}.` : `${Kap(w)} was nergens te zien. Er liep geen spoor naar buiten.`;
     case 'erbij': return `Je zag daar ${w}.`;
     case 'leeg': return n.samen ? 'Je zag daar verder niemand.' : 'Je zag helemaal niemand.';
     case 'langs': return `${Kap(w)} ${mv ? 'kwamen' : 'kwam'} binnen.`;
@@ -54,7 +54,7 @@ export function zin(n, naam) {
 export function hardop(n, naam) {
   const w = Array.isArray(n.wie) ? rij(n.wie.map(naam)) : n.wie ? naam(n.wie) : '', mv = Array.isArray(n.wie) && n.wie.length > 1;
   switch (n.k) {
-    case 'weg': return `Ik was bij ${w}. ${w} was nergens te zien!`;
+    case 'weg': return `Ik was bij ${w}. ${n.naar ? `${w} was weg, en het spoor liep naar ${n.naar === 'toren' ? 'de sterrentoren' : naam(n.naar)}!` : `${w} was nergens te zien!`}`;
     case 'erbij': return `Bij ${naam(n.plek)} zag ik ${n.wie.includes(n.plek) && !mv ? 'alleen ' : ''}${w}.`;
     case 'langs': return `Ik bleef wakker. ${w} ${mv ? 'kwamen' : 'kwam'} bij mij binnen.`;
     case 'stil': return 'Ik bleef wakker. Er kwam niemand binnen.';
@@ -87,16 +87,18 @@ export function verdenk(spel, id) {
   const past = (c) => {
     let w = 1; const in_ = (x) => c.includes(x);
     for (const { r, H, plek, Z } of R) {
-      const elders = new Set(), weg = new Set(), thuis = new Set(), buiten = new Set(), zei = new Set();
+      const elders = new Set(), weg = new Set(), thuis = new Set(), buiten = new Set(), zei = new Set(), op = new Set(), stil = new Set(), kwijt = new Set();
       for (const { van, n } of Z) {
         if (['thuis', 'stil', 'langs', 'gezocht'].includes(n.k) && !n.nest) zei.add(van); else if (['erbij', 'weg', 'dicht', 'vlucht', 'leeg'].includes(n.k)) buiten.add(van);
+        if (n.k === 'stil' || n.k === 'langs' || n.k === 'gezocht') stil.add(van);
         if (van !== id && in_(van)) { if (['vlucht', 'kras', 'gezocht', 'schild'].includes(n.k)) w *= 0.4; continue; }
         const daar = plek && n.plek === plek, L = Array.isArray(n.wie) ? n.wie : [n.wie];
         if (n.k === 'erbij' || n.k === 'langs') {
           // Een geest en de stroper zien ook wolven die aanvallen. Voor een gewone gast blijven die onzichtbaar.
           if (daar && ((van === id && geest.has(r)) || (n.k === 'langs' && spel.speler(van).rol === 'stroper'))) w *= L.some(in_) ? 1 : 0.3; else L.forEach((x) => elders.add(x));
-        } else if (n.k === 'weg') weg.add(n.wie);
-        else if (n.k === 'dicht' || n.k === 'brief') elders.add(n.wie);
+        } else if (n.k === 'weg') { (n.naar ? weg : kwijt).add(n.wie); if (n.naar === 'toren') { if (plek !== 'toren') w *= in_(n.wie) ? 0.5 : 1; } else if (n.naar && plek) { if (n.naar === plek) w *= in_(n.wie) ? 1 : 0.35; else elders.add(n.wie); } }
+        else if (n.k === 'dicht') elders.add(n.wie);
+        else if (n.k === 'brief') op.add(n.wie);
         else if (n.k === 'slot' && !n.zelf) { if (H) elders.add(n.wie); else w *= in_(n.wie) ? 1 : 0.6; }
         else if (n.k === 'ster') { if (n.gave) w *= in_(n.wie) ? 0.01 : 1; else if (n.deed === 'toren') w *= in_(n.wie) ? 1 : 0.1; else if (n.deed !== 'huis') elders.add(n.wie); else { weg.add(n.wie); if (daar) w *= in_(n.wie) ? 1 : 0.35; else if (plek) elders.add(n.wie); } }
         else if (['vlucht', 'raam', 'grom'].includes(n.k) && n.wie) w *= L.some(in_) ? 1 : 0.02;
@@ -106,6 +108,10 @@ export function verdenk(spel, id) {
       const roedel = c.filter((x) => leefde(x, r)), over = roedel.filter((x) => !elders.has(x)); if (H) w *= boven(over.length, H) / Math.max(1, boven(roedel.length, H)) || 0.01;
       // Zegt een onschuldige dat hij thuis was terwijl het huis leeg was? Dat klopt bijna nooit.
       // Wie vertelt waar hij dan wel was, staat sterker.
+      // Wie niet stemde, sliep niet gewoon thuis.
+      for (const x of op) w *= in_(x) ? 1 : thuis.has(x) && !stil.has(x) ? 0.15 : 0.8;
+      // Weg zonder spoor kan alleen als iemand zich verstopte. Zegt die iets anders, dan liegt een van de twee.
+      for (const x of kwijt) w *= in_(x) ? 0.5 : stil.has(x) ? 1 : thuis.has(x) ? 0.04 : buiten.has(x) ? 0.1 : 0.7;
       for (const x of weg) w *= in_(x) ? (zei.has(x) ? 0.6 : buiten.has(x) ? 0.35 : 0.5) : thuis.has(x) ? 0.04 : buiten.has(x) ? 0.9 : 0.4;
     }
     return w;
