@@ -24,9 +24,9 @@ De nacht bestaat uit twee delen.
 
 **Deel 1: je plan.** Iedereen kiest tegelijk op de eigen telefoon:
 
-- slapen: je hebt een alibi, en soms word je wakker en zie je door het raam een glimp van een wolf;
+- slapen: je stem telt de volgende dag altijd, en soms word je wakker en zie je door het raam een glimp van een wolf;
 - je verstoppen in je eigen huis: je ziet wie er binnenkomt en de wolven vinden je niet, maar je stem telt de volgende dag niet;
-- naar het huis van een ander gaan: je ziet bij naam wie er is, maar niet welke rol iemand heeft;
+- naar het huis van een ander gaan: je ziet bij naam wie er is, maar niet welke rol iemand heeft. Is de bewoner weg, dan zie je naar welk huis het spoor loopt;
 - je eigen gave: de sterrentoren, een huis bewaken, een deur op slot doen of op jacht gaan.
 
 Daarna krijgt iedereen één makkelijke vraag over wat er net gebeurd is, met drie antwoorden en twee kansen. Alleen wie naar een ander wil, heeft het goede antwoord nodig. Twee keer fout betekent thuis slapen.
@@ -41,9 +41,10 @@ Verder geldt:
 4. De sterrenkijker volgt één speler en ziet waar die was en wie daar nog meer waren. Een brandende lantaarn of een sleutel herkent hij, maar een wolf op jacht ziet er net zo uit als iemand die op bezoek ging.
 5. De stroper kan zich elke nacht verstoppen zonder zijn stem te verliezen. Hij ziet wie er binnenkomt. Komt de roedel hem halen, dan hoort hij gegrom en weet hij dat er een wolf bij is. Eén keer per spel mag hij op een van hen schieten. Is dat een wolf op jacht, dan vlucht de roedel en sterft er niemand anders.
 6. Geliefden zijn elke nacht samen. Ze kiezen in wiens huis ze beginnen en maken samen één plan; wie het laatst kiest, bepaalt het. Eén goed antwoord is genoeg voor allebei. Gebruikt de een zijn gave, dan gaat de ander mee. Sterft er 's nachts één, dan sterft de ander ook. Stuurt het dorp er één weg, dan blijft de ander leven.
-7. Een glimp bestaat uit twee namen, of drie vanaf 11 spelers. Eén daarvan is echt een wolf. Per nacht ziet hooguit één iemand die thuis slaapt, in de toren zit of op de loer ligt zo'n glimp door het raam.
+7. Een glimp bestaat uit twee namen, of drie vanaf 7 spelers. Eén daarvan is echt een wolf. Per nacht ziet hooguit één iemand die thuis slaapt, in de toren zit of op de loer ligt zo'n glimp door het raam.
 8. 's Ochtends hoort iedereen wie er dood is en waar diegene gevonden is. De pootafdrukken op het plein tonen hoeveel wolven er op jacht waren.
-9. Er is 1 wolf tot en met 5 spelers, 2 tot en met 8, 3 tot en met 12 en daarna 4. De spelleider kan dit aanpassen.
+9. Er is 1 wolf tot en met 5 spelers, 2 tot en met 8, 3 tot en met 12, 4 tot en met 15 en 5 bij 16. De spelleider kan dit aanpassen.
+10. Wie 's nachts op pad was, verslaapt zich in één op de vier gevallen. Dan telt diens stem niet, en alleen diegene weet dat. Dit geldt ook voor wolven op jacht en voor wie met een gave buiten was. Leest de burgemeester op een briefje dat iemand niet stemde, dan sliep diegene dus niet gewoon thuis.
 
 ### Rustig begin
 

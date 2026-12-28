@@ -8,7 +8,7 @@ export const ROLES = {
   dorpeling: {
     naam: 'Dorpeling', kant: 'dorp', kleur: '#d9a441',
     kort: 'Je hebt alleen je gezond verstand.',
-    uitleg: 'Kies elke nacht wat je doet: slapen, je thuis verstoppen of naar het huis van een ander gaan. Daar kom je alleen binnen als je een vraag goed hebt. Jagen de wolven op jou, dan vinden ze je ook daar. Slaap je thuis, dan zie je soms door het raam een glimp van een wolf. Verstop je je, dan vinden de wolven je niet, maar telt je stem de volgende dag niet.',
+    uitleg: 'Kies elke nacht wat je doet: slapen, je thuis verstoppen of naar het huis van een ander gaan. Daar kom je alleen binnen als je een vraag goed hebt. Is de bewoner weg, dan zie je waar het spoor heen loopt. Maar wie op pad gaat, kan zich verslapen en dan telt diens stem niet. Slaap je thuis, dan telt je stem altijd en zie je soms door het raam een glimp van een wolf. Verstop je je, dan vinden de wolven je niet, maar telt je stem de volgende dag niet.',
   },
   sterrenkijker: {
     naam: 'Sterrenkijker', kant: 'dorp', kleur: '#7fa8ff',
@@ -47,7 +47,7 @@ export const MIN_SPELERS = 4;
 export const MAX_SPELERS = 16;
 
 export function wolvenVoor(n) {
-  return n <= 5 ? 1 : n <= 8 ? 2 : n <= 12 ? 3 : 4;
+  return n <= 5 ? 1 : n <= 8 ? 2 : n <= 12 ? 3 : n <= 15 ? 4 : 5;
 }
 const VANAF = { sterrenkijker: 4, kruidenmenger: 6, lantaarnwachter: 6, stroper: 7, slotenmaker: 9, speelman: 10 };
 export function standaardRollen(n) {
