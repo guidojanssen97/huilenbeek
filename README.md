@@ -62,7 +62,7 @@ Stoppen kan altijd: op de tv met de knop **Stoppen** rechtsonder, of als spellei
 
 ### Terugblik
 
-Na afloop zie je eerst wie er won en wie welke rol had. Daarna speelt de tv vanzelf alle nachten nog eens af, van bovenaf gezien: de poppetjes lopen met hun naam erbij door het dorp en laten een spoor achter. Je ziet ook waar de wolven liepen, wie een gave gebruikte en wie het dorp overdag wegstuurde. Rechtsboven op de tv kies je een nacht of sla je de rest over. De spelleider kan de terugblik ook op de telefoon starten en overslaan.
+Na afloop zie je eerst wie er won en wie welke rol had. Daarna speelt de tv vanzelf alle nachten nog eens af, van bovenaf gezien: de poppetjes lopen groepje voor groepje, met hun naam erbij, door het dorp en laten een spoor achter. Een nacht duurt ongeveer een minuut. Je ziet ook waar de wolven liepen, wie een gave gebruikte en wie het dorp overdag wegstuurde. Rechtsboven op de tv kies je een nacht, zet je het beeld stil of sla je de rest over. De spelleider kan de terugblik ook op de telefoon starten en overslaan.
 
 Loopt het beeld niet soepel? Het spel verlaagt de kwaliteit zelf. Je kunt het ook forceren met `?beeld=laag`, `?beeld=midden` of `?beeld=hoog` achter het adres.
 

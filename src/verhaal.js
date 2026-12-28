@@ -56,3 +56,20 @@ export function verhaal(r, spelers) {
   if (r.stem) { const w = r.stem[0]; zeg('dag', (w ? `Overdag stuurde het dorp ${naam(w)} weg: ${EEN[p(w).rol] || 'de ' + p(w).rol}.` : 'Overdag stuurde het dorp niemand weg.') + (r.moe?.length ? ` ${lijst(r.moe.map(naam))} ${r.moe.length === 1 ? 'had' : 'hadden'} zich verslapen en kon${r.moe.length === 1 ? '' : 'den'} niet stemmen.` : ''), { wie: w || null }); }
   return uit;
 }
+
+// Wie bij wie langsging, in groepjes, zodat je ze een voor een kunt volgen. Wie zelf op pad gaat,
+// vertrekt als het kan voordat er bezoek komt: dan staat dat bezoek ook echt voor een leeg huis.
+export function groepjes(r, naam) {
+  const per = new Map(), jaagt = (id) => r.jagers.includes(id) || r.mee.includes(id);
+  for (const id of Object.keys(r.wie)) { const w = r.wie[id]; if (jaagt(id) || !liep(w)) continue; const doel = w.wat === 'toren' ? 'toren' : w.op, gave = !w.stuk && ['slot', 'licht'].includes(w.wat) ? w.wat : null, k = `${doel} ${gave}`; if (!per.has(k)) per.set(k, { doel, gave, wie: [] }); per.get(k).wie.push(id); }
+  const wacht = [...per.values()].sort((a, b) => (b.gave === 'slot') - (a.gave === 'slot')), uit = [];
+  while (wacht.length) { const i = wacht.findIndex((g) => !wacht.some((h) => h !== g && (h.wie.includes(g.doel) || (h.gave === 'slot' && h.doel === g.doel)))); uit.push(...wacht.splice(Math.max(0, i), 1)); }
+  for (const g of uit) {
+    if (g.gave) { const een = g.wie.length === 1; g.tekst = lijst(g.wie.map(naam)) + (g.gave === 'slot' ? ` ${een ? 'deed' : 'deden'} het huis van ${naam(g.doel)} op slot.` : ` ${een ? 'hield' : 'hielden'} met de lantaarn de wacht bij ${naam(g.doel)}.`); continue; }
+    const w = r.wie[g.doel], hij = naam(g.doel), open = g.wie.some((id) => r.wie[id].wat === 'bezoek' && r.wie[id].stuk !== 'dicht'), dicht = g.wie.some((id) => r.wie[id].stuk === 'dicht');
+    const weg = w && (jaagt(g.doel) || w.huis !== g.doel || (liep(w) && w.stuk !== 'dicht' && w.wat !== 'slot'));
+    g.tekst = `${lijst(g.wie.map(naam))} ${g.wie.length === 1 ? 'ging' : 'gingen'} naar ${g.doel === 'toren' ? 'de sterrentoren' : `het huis van ${hij}`}.` + (dicht ? ' De deur zat op slot.' : !open || !w ? '' : weg ? ` ${hij} was niet thuis.` : w.wat === 'wakker' ? ` ${hij} zat verstopt.` : ` ${hij} was thuis.`);
+  }
+  return uit;
+}
+export const opsomming = lijst;

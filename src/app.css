@@ -117,6 +117,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #8fb8ff;outline-offse
 .bl.prooi span{color:#ffe2b8}
 .bl.geest{background:#9fb8ffb8;color:#0d1540;box-shadow:none;padding-top:.3em}
 .bl.geest span{color:#26306a}
+.bl.nu{font-size:calc(var(--u)*1.75)}
 .bl.merk{box-shadow:none;padding:.3em .6em .34em}
 .bl.slot{background:#dfe6f4;color:#1c2440}
 .bl.licht{background:#ffc56a;color:#3a2208}
