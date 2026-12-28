@@ -10,7 +10,7 @@ function begin() {
   app.replaceChildren(el('div', { class: 'begin' }, el('div', {}, el('h1', {}, 'Nacht over Huilenbeek'), el('p', {}, 'Open deze pagina op de tv of op een laptop aan de tv. Spelers doen mee met hun telefoon.'), el('button', { class: 'knop', onclick: () => tv() }, 'Dit is de tv'), el('p', {}, 'Speel je mee? Typ de code die op de tv staat.'), el('form', { onsubmit: (e) => { e.preventDefault(); const c = schoneCode(i.value); if (c.length === 4) location.hash = c; else i.focus(); } }, i, el('button', { class: 'knop stil' }, 'Doe mee')))));
 }
 async function tv() {
-  history.replaceState(null, '', location.pathname + location.search + '#tv'); const { Tv, Spel } = await import('./tv.js');
+  history.replaceState(null, '', location.pathname + location.search + '#tv'); const { Tv, Spel, botZet } = await import('./tv.js'); window.__spel = { botZet }; // voor de hulpmiddelen in tools/
   // Verder waar we waren als de tv-pagina opnieuw geladen is.
   let oud = null; try { oud = JSON.parse(localStorage.getItem('hb-spel')); } catch {} if (oud && (Date.now() - oud.t > 3 * 3600e3 || !oud.s?.fase || !('burgemeester' in oud.s))) oud = null;
   const code = oud?.code || nieuweCode(), spel = new Spel({ staat: oud?.s }), basis = location.origin + location.pathname + (q.get('broker') ? location.search : ''), w = el('div', { class: 'groot' }); app.replaceChildren(w);

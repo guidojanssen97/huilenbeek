@@ -96,7 +96,7 @@ export class Wereld {
   // ---------- tijd en overgangen ----------
   wacht(sec) { return new Promise((r) => this.wachters.push({ t: this.t + sec, r })); }
   tween(duur, fn, ease = inUit) { return new Promise((r) => this.tweens.push({ b: this.t, d: duur, fn, ease, r })); }
-  naarTijd(naam, duur = 4) { const van = this.tijdNu; this.tijdNu = naam; if (van === naam) return Promise.resolve(); return this.tween(duur, (k) => this.lucht.meng(van, naam, k), (x) => x); }
+  naarTijd(naam, duur = 4) { const van = this.tijdNu; this.tijdNu = naam; if (van === naam) return Promise.resolve(); const id = (this.tijdId = (this.tijdId || 0) + 1); return this.tween(duur, (k) => this.tijdId === id && this.lucht.meng(van, naam, k), (x) => x); }
   shot(s, duur = 3, ease = inUit) {
     if (typeof s === 'string') s = SHOTS[s];
     const id = (this.camId = (this.camId || 0) + 1), a = { p: this.camNu.p.clone(), l: this.camNu.l.clone(), f: this.camNu.f }, b = { p: new THREE.Vector3(...s.p), l: new THREE.Vector3(...s.l), f: s.f || 34 };
@@ -225,7 +225,7 @@ export class Wereld {
     if (this.schud > 0.001) { this.cam.position.x += (Math.random() - 0.5) * this.schud; this.cam.position.y += (Math.random() - 0.5) * this.schud; this.schud *= Math.exp(-dt * 3); }
     // op een smal of staand scherm verder uitzoomen
     this.cam.fov = this.cam.aspect < 1.6 && !this.staand ? 2 * Math.atan(Math.tan((c.f * Math.PI) / 360) * (1.6 / this.cam.aspect)) * 180 / Math.PI : c.f; this.cam.updateProjectionMatrix(); this.cam.lookAt(c.l); this.cam.updateMatrixWorld();
-    const u = this.nab.uniforms; u.t.value = t % 10; u.dicht.value = this.scherm.dicht; u.bloed.value = this.scherm.bloed; u.nacht.value = n; u.scherp.value = glad(9, 42, c.p.distanceTo(c.l)); this.bloom.strength = lerp(0.14, 0.46, Math.min(1, n * 1.5)); this.bloom.threshold = lerp(1.0, 0.92, n);
+    const u = this.nab.uniforms; u.t.value = t % 10; u.dicht.value = this.scherm.dicht; u.bloed.value = this.scherm.bloed; u.nacht.value = n; u.scherp.value = glad(9, 42, c.p.distanceTo(c.l)) * (this.scherpte ?? 1); this.bloom.strength = lerp(0.14, 0.46, Math.min(1, n * 1.5)); this.bloom.threshold = lerp(1.0, 0.92, n);
     // waar staat de zon of de maan op het scherm?
     const lg = L.nu.laag, br = (this.tmp3 ||= new THREE.Vector3()).copy(lg > 0.4 ? OCHTENDZON : MAAN).multiplyScalar(300).add(this.cam.position).project(this.cam), voor = br.z < 1 ? glad(1.5, 0.9, Math.max(Math.abs(br.x), Math.abs(br.y))) : 0; u.bron.value.set(br.x * 0.5 + 0.5, br.y * 0.5 + 0.5); u.straal.value = this.kw ? voor * Math.max(lg * 0.75, glad(0.6, 1, n) * 0.2) : 0; u.straalkl.value.set(lg > 0.4 ? '#ffb866' : this.tijdNu === 'rood' ? '#ff8a70' : '#b9ccff'); u.stappen.value = this.kw === 2 ? 18 : 10;
   }
@@ -236,7 +236,7 @@ export class Wereld {
 function maakVogels(s) {
   const N = 11, g = new THREE.Group(), geo = (k) => { const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0.32, 0, 0, -0.3, k * 0.75, 0.04, 0.02, k * 0.75, 0.04, 0.02, 0, 0, -0.3, k * 1.25, 0, -0.32], 3)); q.computeVertexNormals(); return q; }, m = new THREE.MeshBasicMaterial({ color: '#2b2a44', side: THREE.DoubleSide }), G = [geo(-1), geo(1)];
   const V = Array.from({ length: N }, (_, i) => { const v = new THREE.Group(), w = G.map((q) => { const x = new THREE.Mesh(q, m); v.add(x); return x; }); g.add(v); return { v, w, i, dx: ((i % 2 ? 1 : -1) * Math.ceil(i / 2)) * 1.9, dz: -Math.ceil(i / 2) * 1.5 }; }); s.add(g);
-  return { tik(t, n) { const nacht = n > 0.6; for (const q of V) { q.v.visible = !nacht || q.i < 4; if (!q.v.visible) continue; const u = nacht ? t * 0.62 + q.i * 1.9 : t * 0.085, R = nacht ? 9 + q.i * 3 : 44, h = nacht ? 13 + Math.sin(t * 1.7 + q.i * 2) * 2.4 : 23 + Math.sin(t * 0.3) * 2, a = u + (nacht ? Math.sin(t * 0.9 + q.i) * 0.4 : 0); q.v.position.set(Math.sin(a) * R + (nacht ? 0 : Math.cos(a) * q.dz + Math.sin(a) * q.dx) - 2, h + (nacht ? 0 : Math.sin(t * 0.8 + q.i) * 0.5), Math.cos(a) * R * 0.62 - 20 + (nacht ? 0 : -Math.sin(a) * q.dz + Math.cos(a) * q.dx)); q.v.rotation.set(0, a + Math.PI / 2, nacht ? 0.3 : 0.12); q.v.scale.setScalar(nacht ? 0.55 : 0.8); const sl = nacht ? Math.sin(t * 17 + q.i) * 0.8 : Math.sin(t * 7 + q.i * 0.7) * 0.6 * (0.35 + 0.65 * Math.max(0, Math.sin(t * 0.7 + q.i * 0.4))); q.w[0].rotation.z = -sl; q.w[1].rotation.z = sl; } } };
+  return { g, tik(t, n) { const nacht = n > 0.6; for (const q of V) { q.v.visible = !nacht || q.i < 4; if (!q.v.visible) continue; const u = nacht ? t * 0.62 + q.i * 1.9 : t * 0.085, R = nacht ? 9 + q.i * 3 : 44, h = nacht ? 13 + Math.sin(t * 1.7 + q.i * 2) * 2.4 : 23 + Math.sin(t * 0.3) * 2, a = u + (nacht ? Math.sin(t * 0.9 + q.i) * 0.4 : 0); q.v.position.set(Math.sin(a) * R + (nacht ? 0 : Math.cos(a) * q.dz + Math.sin(a) * q.dx) - 2, h + (nacht ? 0 : Math.sin(t * 0.8 + q.i) * 0.5), Math.cos(a) * R * 0.62 - 20 + (nacht ? 0 : -Math.sin(a) * q.dz + Math.cos(a) * q.dx)); q.v.rotation.set(0, a + Math.PI / 2, nacht ? 0.3 : 0.12); q.v.scale.setScalar(nacht ? 0.55 : 0.8); const sl = nacht ? Math.sin(t * 17 + q.i) * 0.8 : Math.sin(t * 7 + q.i * 0.7) * 0.6 * (0.35 + 0.65 * Math.max(0, Math.sin(t * 0.7 + q.i * 0.4))); q.w[0].rotation.z = -sl; q.w[1].rotation.z = sl; } } };
 }
 
 // Sterrenbeeld in de vorm van een oog, dat zichzelf tekent.

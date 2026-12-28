@@ -22,7 +22,7 @@ export class Telefoon {
     // Het dorp voor de nachtfilm staat al klaar voordat het nacht wordt.
     if (b.ik) warm(b.spelers.map(({ id, plek, kleur }) => ({ id, plek, kleur })));
     // Niet hertekenen terwijl iemand zijn kaart vasthoudt.
-    const s = JSON.stringify([b.fase, b.spelers, b.klaar, b.ik, b.opties, b.leider, b.samenstelling, b.burgemeester]); if (s === this.vorig) return; this.vorig = s; if (this.vast) { this.straks = true; return; } this.teken();
+    const s = JSON.stringify([b.fase, b.films, b.spelers, b.klaar, b.ik, b.opties, b.leider, b.samenstelling, b.burgemeester]); if (s === this.vorig) return; this.vorig = s; if (this.vast) { this.straks = true; return; } this.teken();
   }
   zetStatus(s) { if (s !== this.status) { this.status = s; if (!this.vast) this.teken(); } }
   fout(t) { this.w.querySelector('.melding')?.remove(); const m = el('div', { class: 'melding', role: 'alert' }, t); this.w.append(m); setTimeout(() => m.remove(), 4200); }
@@ -195,7 +195,7 @@ export class Telefoon {
   }
   f_einde(b, ik) {
     const won = b.fase.data.winnaars.includes(ik.id), t = { dorp: 'Het dorp is veilig', wolven: 'De wolven winnen', geliefden: 'De liefde wint', niemand: 'Niemand bleef over' }[b.fase.data.kant];
-    return el('main', {}, el('div', {}, el('h2', {}, won ? 'Je hebt gewonnen!' : 'Je hebt verloren'), el('p', { style: 'margin-top:8px' }, t + '.')), el('ul', { class: 'lijst' }, b.spelers.map((p) => el('li', { k: p.kleur }, pop(p), el('span', {}, p.naam), el('small', {}, ROLES[p.rol]?.naam || '')))), b.leider === ik.id ? el('div', { class: 'voet' }, el('button', { class: 'knop', onclick: () => this.stuur({ soort: 'leider', wat: 'opnieuw' }) }, 'Nog een potje')) : el('p', { class: 'staat' }, `${this.p(b.leider)?.naam || 'De spelleider'} zet het volgende potje klaar.`));
+    return el('main', {}, el('div', {}, el('h2', {}, won ? 'Je hebt gewonnen!' : 'Je hebt verloren'), el('p', { style: 'margin-top:8px' }, t + '.')), el('ul', { class: 'lijst' }, b.spelers.map((p) => el('li', { k: p.kleur }, pop(p), el('span', {}, p.naam), el('small', {}, ROLES[p.rol]?.naam || '')))), b.leider === ik.id ? el('div', { class: 'voet' }, b.films ? el('button', { class: 'knop stil', onclick: () => this.stuur({ soort: 'leider', wat: 'terugblik', aan: !b.fase.data.blik }) }, b.fase.data.blik ? 'Terugblik overslaan' : 'Terugblik op de tv') : null, el('button', { class: 'knop', onclick: () => this.stuur({ soort: 'leider', wat: 'opnieuw' }) }, 'Nog een potje')) : el('p', { class: 'staat' }, `${this.p(b.leider)?.naam || 'De spelleider'} zet het volgende potje klaar.`));
   }
   menu(b) {
     const dicht = () => { this.menuOpen = false; this.zeker = false; this.teken(); }, f = b.fase.naam;

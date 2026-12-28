@@ -7,6 +7,7 @@ import { lerp, klem, uit } from './util.js';
 import { ROLES } from '../roles.js';
 import { waar } from '../notities.js';
 import { nachtscenes } from './nachtscenes.js';
+import { terugblik } from './terugblik.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const POORT_Z = beekZ(PAD_X) + 8.5;
@@ -34,7 +35,9 @@ export class Regie {
   levend() { return this.st.spelers.filter((p) => p.leeft).map((p) => this.q(p.id)).filter(Boolean); }
 
   update(st) {
-    this.st = st; const W = this.w, nieuw = this.faseId !== st.fase.id, eerste = this.faseId === null;
+    // Tijdens de terugblik bepaalt de film zelf wie er nog leeft.
+    if (this.blik && st.fase.naam === 'einde') { this.st = st; return; }
+    this.st = st; if (this.blik) this.blikWeg(); const W = this.w, nieuw = this.faseId !== st.fase.id, eerste = this.faseId === null;
     W.zetSpelers(st.spelers, eerste && st.fase.naam !== 'lobby');
     // wie al weg was voor deze scène, ligt meteen op het kerkhof
     const nuWeg = new Set((st.fase.data.weg || []).map((d) => d.id));
@@ -309,6 +312,8 @@ export class Regie {
 
   // ---------- einde ----------
   async s_einde(s, d) {
+    // Eerst het feest en de rollen, daarna vanzelf één keer de terugblik.
+    if (!this.st.fase.data.gezien && this.st.terugblik?.length) s.wacht(13).then(() => this.ui.blikVraag(true));
     const W = this.w, win = d.winnaars.map((id) => this.q(id)).filter(Boolean); W.allesBinnen();
     const kring = (l) => l.forEach((q, i) => { q.pop.g.visible = true; q.buiten = true; W.zetPop(q, ...W.kringPlek(i, l.length)); });
     if (d.kant === 'dorp') { W.naarTijd('nacht', 5); this.ramen(1); this.g.muziek('feest'); kring(win); s.shot({ p: [0, 7, 34], l: [0, 8.5, -8], f: 42 }, 5); const K = ['#ff6a5a', '#ffd766', '#7fd0ff', '#b98cf0', '#8df08a', '#ff9ac0']; for (let i = 0; s.nu(); i++) { win.forEach((q, j) => W.gebaar(q.id, (i + j) % 4 ? 'juich' : null)); if (i < 60 || i % 3 === 0) this.vuurpijl((Math.random() - 0.5) * 44, 17 + Math.random() * 8, -14 - Math.random() * 18, K[i % 6]); await s.wacht(0.75 + Math.random() * 0.4); if (i === 8) s.shot({ p: [-4, 11, 46], l: [0, 9.5, -8], f: 40 }, 20); } }
@@ -319,4 +324,4 @@ export class Regie {
   vuurpijl(x, y, z, kl) { const W = this.w; this.g.speel('pijl'); W.tween(0.9, (k) => W.fx.licht({ x: x + Math.sin(k * 20) * 0.1, y: 2 + (y - 2) * k, z, kleur: '#ffd9a0', maat: 0.5, maat2: 0.05, leven: 0.5, helder: 1.6 }), uit).then(() => { this.g.speel('knal'); W.fx.knal(x, y, z, [kl, kl, kl, '#ffe0a0'], 150, 12, { leven: 2.2, maat: 0.95, maat2: 0.18, rem: 1.5, zw: 2.4, helder: 1.1 }); for (let i = 0; i < 40; i++) { const a = Math.random() * 6.28, b = Math.acos(2 * Math.random() - 1); W.wacht(0.25 + Math.random() * 0.5).then(() => W.fx.licht({ x: x + Math.sin(b) * Math.cos(a) * 4.6, y: y + Math.cos(b) * 4.6 - 0.6, z: z + Math.sin(b) * Math.sin(a) * 4.6, vy: -1.2, kleur: '#fff0c8', maat: 0.8, maat2: 0.1, leven: 0.7 + Math.random(), helder: 2 })); } W.fx.licht({ x, y, z, kleur: kl, maat: 13, maat2: 4, leven: 0.4, a: 0.22 }); }); }
 }
 export { Wereld, ROLES };
-Object.assign(Regie.prototype, nachtscenes);
+Object.assign(Regie.prototype, nachtscenes, terugblik);

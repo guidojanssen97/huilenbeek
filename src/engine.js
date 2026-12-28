@@ -123,7 +123,7 @@ export class Spel {
     const { wolven, bijzonder, dorpelingen } = this.samenstelling();
     const beker = this.schud([...Array(wolven).fill('wolf'), ...bijzonder, ...Array(dorpelingen).fill('dorpeling')]);
     s.spelers.forEach((p, i) => Object.assign(p, { rol: beker[i], leeft: true, ...SCHOON() }));
-    Object.assign(s, { ronde: 0, geliefden: null, nest: null, laatsteLicht: null, laatsteSlot: null, drank: { red: true, gif: true }, pijl: true, kroniek: [], waar: {}, jacht: [], gezegd: [], wakker: [], burgemeester: null, log: [], winnaar: null });
+    Object.assign(s, { ronde: 0, geliefden: null, nest: null, laatsteLicht: null, laatsteSlot: null, drank: { red: true, gif: true }, pijl: true, kroniek: [], waar: {}, jacht: [], gezegd: [], wakker: [], burgemeester: null, log: [], terugblik: [], winnaar: null });
     this.ga('rollen', {}, 60);
     return { ok: true };
   }
@@ -131,7 +131,7 @@ export class Spel {
     const s = this.s;
     s.spelers = s.spelers.filter((p) => p.bot || p.online !== false);
     s.spelers.forEach((p) => Object.assign(p, { rol: null, leeft: true, ...SCHOON() }));
-    Object.assign(s, { ronde: 0, geliefden: null, nest: null, kroniek: [], waar: {}, jacht: [], gezegd: [], wakker: [], burgemeester: null, log: [], winnaar: null });
+    Object.assign(s, { ronde: 0, geliefden: null, nest: null, kroniek: [], waar: {}, jacht: [], gezegd: [], wakker: [], burgemeester: null, log: [], terugblik: [], winnaar: null });
     this.ga('lobby');
   }
   // Alles afsluiten: iedereen gaat weg en het dorp begint leeg. De code blijft gelijk, dus telefoons kunnen meteen weer meedoen.
@@ -263,6 +263,7 @@ export class Spel {
     if (m.wat === 'stemmen' && f.naam === 'dag') return this.naarStemmen();
     if (m.wat === 'langer' && f.naam === 'dag') { f.eind = Math.max(f.eind, this.now()) + 60 * SEC; return this.meld(); }
     if (m.wat === 'verder' && f.eind && ['rollen', 'verkiezing', 'stem'].includes(f.naam)) { f.eind = this.now(); return this.tik(); }
+    if (m.wat === 'terugblik') return this.zetTerugblik(!!m.aan);
     if (m.wat === 'opnieuw' && f.naam === 'einde') return this.naarLobby();
     if (m.wat === 'stop' && f.naam !== 'lobby') return this.naarLobby();
   }
@@ -409,10 +410,21 @@ export class Spel {
     // De stroper ziet iedereen binnenkomen, ook de eerste wolf van de roedel, zonder te weten wie dat is.
     const sr = l.find((p) => p.rol === 'stroper' && wat[p.id] === 'wakker'), voorop = sr && open && doel === waar[sr.id] ? jagers[Math.floor(this.rng() * jagers.length)].id : null;
     const gasten = sr && s.pijl && !this.rustig ? l.filter((p) => waar[p.id] === waar[sr.id] && !s.wakker.includes(p.id) && !mee.includes(p.id) && (!jagers.includes(p) || p.id === voorop)).map((p) => p.id) : [];
+    this.onthoud({ plan, stuk, jagers, mee, wit, doel, spoor, gemist, raak: prooi[0] || null, licht, slot, vlucht });
     this.schrijfNotities({ plan, wat, stuk, doel, prooi, licht, slot, vlucht, ster, voorop, mee, wit, gemist, jagers: jagers.map((p) => p.id) });
     // Hoeveel mensen er echt de straat op gingen. Alleen dit aantal gaat naar de tv; wie jaagt, telt niet mee.
     const buiten = l.filter((p) => stuk[p.id] === 'dicht' || (wat[p.id] === 'slot' ? slot !== B(p) : wat[p.id] !== 'jacht' && waar[p.id] !== B(p))).length;
     this.ga('brouw', { prooi, doel, licht, buiten, gasten, grom: !!voorop, jagers: jagers.map((p) => p.id) }, s.opties.nachttijd);
+  }
+
+  // Voor de terugblik na afloop: wie ging waarheen, en wat deden de wolven? Blijft geheim tot het einde.
+  onthoud({ plan, stuk, jagers, mee, raak, ...rest }) {
+    const s = this.s, l = this.levend, T = (s.terugblik = (s.terugblik || []).filter((x) => x.ronde !== s.ronde));
+    T.push({
+      ronde: s.ronde, rustig: this.rustig, ...rest, raak, jagers: jagers.map((p) => p.id), mee, lief: s.ronde === 1 ? s.geliefden : null,
+      wie: Object.fromEntries(l.map((p) => [p.id, { huis: this.basis(p.id), wat: plan[p.id].wat, op: plan[p.id].wie ?? null, stuk: stuk[p.id] || null }])),
+      geesten: Object.fromEntries(this.geesten.filter((p) => plan[p.id]?.wat === 'bezoek').map((p) => [p.id, plan[p.id].wie])),
+    });
   }
 
   // Wie zag wie? Wie op pad is, ziet bij naam wie er in een huis zijn, zonder rol. Wie thuis
@@ -520,6 +532,8 @@ export class Spel {
     if (gif && !weg.some((d) => d.id === gif)) weg.push({ id: gif, oorzaak: 'gif' });
     // Iedereen hoort wie er dood is en waar diegene gevonden is.
     const uit = this.laatGaan(weg).map((d) => ({ ...d, plek: s.waar[d.id] }));
+    const film = s.terugblik?.find((x) => x.ronde === s.ronde);
+    if (film) Object.assign(film, { red, gif, pijl, raakt, dood: uit.map(({ id, oorzaak }) => ({ id, oorzaak })) });
     this.boek().nacht = uit.map(({ id, oorzaak, plek }) => ({ id, oorzaak, plek }));
     // De pootafdrukken: iedereen hoort hoeveel wolven er op jacht waren, niet wie of waarvandaan.
     const wolven = this.rustig ? null : (this.boek().wolven = f.data.jagers.length);
@@ -612,6 +626,14 @@ export class Spel {
     this.ga('einde', { kant, winnaars, speurneus: best });
   }
 
+  // Na afloop speelt de tv alle nachten nog eens af, van bovenaf gezien.
+  zetTerugblik(aan) {
+    const f = this.s.fase;
+    if (f.naam !== 'einde' || !!f.data.blik === !!aan || (aan && !this.s.terugblik?.length)) return;
+    f.data.blik = !!aan; if (aan) f.data.gezien = true;
+    this.meld();
+  }
+
   // ---------- wat elk scherm mag weten ----------
   // De tv krijgt nooit geheimen uit deze functie; de telefoon alleen de eigen.
   openbaar() {
@@ -626,6 +648,7 @@ export class Spel {
         rol: einde || (!p.leeft && s.opties.toonRol) ? p.rol : null, oorzaak: p.weg?.oorzaak,
       })),
       winnaar: s.winnaar, log: einde ? s.log : null,
+      terugblik: einde ? (s.terugblik || []).map((x) => ({ ...x, stem: (s.kroniek || []).find((k) => k.ronde === x.ronde)?.stem?.gingen || null })) : null,
     };
   }
   telling() {
@@ -634,7 +657,8 @@ export class Spel {
   }
   voorSpeler(id) {
     const p = this.speler(id), s = this.s, f = s.fase;
-    const o = this.openbaar();
+    const { terugblik, ...o } = this.openbaar(); // die film is alleen voor de tv
+    o.films = terugblik?.length || 0;
     if (!p) return { ...o, ik: null };
     const ik = { id, rol: p.rol, leeft: p.leeft, vraag: this.vraag(id), keus: f.keus?.[id] || null, klaar: !!f.klaar?.[id] };
     if (p.leeft && this.isWakker(id) && ['verkiezing', 'stem'].includes(f.naam)) ik.slaapt = true;

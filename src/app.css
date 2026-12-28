@@ -90,6 +90,37 @@ button:focus-visible,input:focus-visible{outline:3px solid #8fb8ff;outline-offse
 .eind .rij b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .eind .rij span{display:block;color:var(--vuur);font-size:.86em;overflow-wrap:anywhere}
 .eind .log{text-align:center;font-size:calc(var(--u)*1.9);min-height:3em;text-shadow:0 1px 6px #060a22}
+.eind.blikt{opacity:0!important}
+.eind.blikt .weer{visibility:hidden;pointer-events:none}
+/* terugblik op de nachten, van bovenaf */
+.blik{position:absolute;inset:0;opacity:0;transition:opacity .5s;background:linear-gradient(#070b22b3,#070b2200 17%,#070b2200 80%,#070b22d9)}
+.blik.aan{opacity:1}
+.blik .kop{position:absolute;left:2.6%;top:3%;text-shadow:0 0 calc(var(--u)*1.6) #060a22,0 2px calc(var(--u)*.5) #060a22}
+.blik .kop b{font:600 calc(var(--u)*5)/.9 Gotisch,serif}
+.blik .kop span{margin-left:.8em;font-size:calc(var(--u)*1.8)}
+.blik .nachten{position:absolute;right:2.4%;top:3.4%;display:flex;gap:calc(var(--u)*.5);visibility:hidden}
+.blik.aan .nachten{visibility:visible;pointer-events:auto}
+.blik .nachten button{border:0;border-radius:calc(var(--u)*.7);background:#0a1030d9;color:var(--room);font:700 max(15px,calc(var(--u)*1.4))/1 Lees,sans-serif;min-width:max(40px,calc(var(--u)*3));min-height:max(40px,calc(var(--u)*3));cursor:pointer}
+.blik .nachten .nu{background:var(--vuur);color:#1a1636}
+.blik .nachten .over{padding:0 1em;margin-left:calc(var(--u)*.6)}
+.bl{position:absolute;left:0;top:0;white-space:nowrap;text-align:center;padding:.3em .55em .36em;border-radius:.55em;background:#0a1030e0;color:var(--room);font-size:calc(var(--u)*1.32);line-height:1.08;box-shadow:inset 0 calc(var(--u)*.22) var(--k);padding-top:.5em;transition:opacity .3s,background .4s,color .4s;will-change:transform}
+.bl b{display:block}
+.bl span{display:block;font-size:.8em;color:#c3cbf2}
+.bl span:empty{display:none}
+.bl.wolf{background:#7a1f1ee6}
+.bl.wolf span{color:#ffd0bd}
+.bl.dood{background:#3a3550e6;color:#cfc9e2}
+.bl.dood b{text-decoration:line-through}
+.bl.gered{background:#1f5c3ce6}
+.bl.gered span{color:#c9ffd4}
+.bl.prooi{background:#8a4a12e6}
+.bl.prooi span{color:#ffe2b8}
+.bl.geest{background:#9fb8ffb8;color:#0d1540;box-shadow:none;padding-top:.3em}
+.bl.geest span{color:#26306a}
+.bl.merk{box-shadow:none;padding:.3em .6em .34em}
+.bl.slot{background:#dfe6f4;color:#1c2440}
+.bl.licht{background:#ffc56a;color:#3a2208}
+.tv.blikt .onder{bottom:3.6%;font-size:calc(var(--u)*2.7)}
 .tvknoppen{position:absolute;right:2%;bottom:3%;display:flex;gap:10px;pointer-events:auto}
 .tvknoppen button{opacity:0;transition:opacity .3s}
 .tvknoppen .stop{opacity:.6}

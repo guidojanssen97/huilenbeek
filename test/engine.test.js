@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Spel, botZet } from '../src/engine.js';
+import { verhaal, bezig } from '../src/verhaal.js';
 
 function rngVan(seed) {
   return () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -383,4 +384,37 @@ test('de sterren tonen waar iemand was, en verraden niet waarom', () => {
   for (const [wie, wat, op, deed, plek] of [['p0', 'jacht', 'p5', 'huis', 'p5'], ['p2', 'licht', 'p5', 'huis', 'p5'], ['p3', 'slot', 'p5', 'huis', 'p5'], ['p4', 'bezoek', 'p5', 'huis', 'p5'], ['p0', 'wakker', undefined, 'wakker', 'p0'], ['p0', 'thuis', undefined, 'thuis', 'p0']]) {
     const g = maak(7, R), { s } = g; nacht({ ...g, s }, { kies: { p1: { wat: 'toren', wie }, [wie]: { wat, wie: op } } }); const n = nota(s, 'p1', 'ster'); assert.deepEqual([n.deed, n.plek], [deed, plek], `${wat}`);
   }
+});
+
+test('de terugblik blijft geheim tot het einde en vertelt dan elke nacht', () => {
+  const gezien = new Set();
+  for (let seed = 1; seed <= 40; seed++) {
+    const n = 5 + (seed % 12), rng = rngVan(seed), klok = { t: 0 }, s = new Spel({ rng, now: () => klok.t }), dood = {};
+    for (let i = 0; i < n; i++) s.meedoen({ id: 'p' + i, naam: 'S' + i }); s.start();
+    for (let k = 0; s.s.fase.naam !== 'einde' && k < 900; k++) {
+      const f = s.s.fase; assert.equal(s.openbaar().terugblik, null); assert.equal(s.voorSpeler('p0').films, 0); assert.ok(!('terugblik' in s.voorSpeler('p0')));
+      if (f.naam === 'ochtend') dood[s.s.ronde] = f.data.weg.map((d) => d.id);
+      if (FILM.includes(f.naam)) { s.gezien(f.id); continue; }
+      for (const p of s.s.spelers) { const m = botZet(s, p.id, rng); if (m) s.invoer(p.id, m); }
+      if (s.s.fase === f) { klok.t += 45000; s.tik(); }
+    }
+    const o = s.openbaar(), naam = (id) => s.naam(id);
+    assert.deepEqual(o.terugblik.map((r) => r.ronde), Array.from({ length: s.s.ronde }, (_, i) => i + 1));
+    for (const r of o.terugblik) {
+      const T = verhaal(r, o.spelers), tekst = T.map((b) => b.tekst).join(' '); T.forEach((b) => gezien.add(b.k));
+      assert.ok(!/undefined|null|\?/.test(tekst), tekst); assert.deepEqual(r.dood.map((d) => d.id), dood[r.ronde]);
+      // Iedere dode krijgt precies één moment in de film.
+      assert.deepEqual(T.filter((b) => ['beet', 'schot', 'gif', 'liefde'].includes(b.k)).map((b) => b.wie).sort(), dood[r.ronde].slice().sort(), JSON.stringify([seed, r, T]));
+      for (const id of Object.keys(r.wie)) assert.ok(bezig(r, id, naam));
+    }
+  }
+  for (const k of ['lied', 'pad', 'slot', 'licht', 'ster', 'jacht', 'beet', 'mis', 'red', 'schot', 'gif', 'liefde', 'dag']) assert.ok(gezien.has(k), k);
+});
+test('de spelleider start en stopt de terugblik, alleen na afloop', () => {
+  const { s } = maak(5, ['wolf', 'dorpeling', 'dorpeling', 'dorpeling', 'dorpeling']);
+  s.zetTerugblik(true); assert.ok(!s.s.fase.data.blik);
+  s.s.ronde = 2; s.speelNacht(Object.fromEntries(s.s.spelers.map((p) => [p.id, { wat: 'thuis', wie: null }])));
+  s.eind('dorp', []); assert.ok(s.leiderDoet('p1', { wat: 'terugblik', aan: true }).fout);
+  s.leiderDoet('p0', { wat: 'terugblik', aan: true }); assert.equal(s.openbaar().fase.data.blik, true); assert.equal(s.openbaar().fase.data.gezien, true);
+  s.leiderDoet('p0', { wat: 'terugblik', aan: false }); assert.equal(s.openbaar().fase.data.blik, false);
 });

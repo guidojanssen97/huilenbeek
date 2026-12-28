@@ -59,6 +59,10 @@ Computerspelers vertellen overdag op de tv wat ze zagen. Wolven liegen daarbij.
 
 Stoppen kan altijd: op de tv met de knop **Stoppen** rechtsonder, of als spelleider via **Menu** op de telefoon. Na afloop staan de knoppen voor een nieuw potje op de tv en op de telefoon van de spelleider.
 
+### Terugblik
+
+Na afloop zie je eerst wie er won en wie welke rol had. Daarna speelt de tv vanzelf alle nachten nog eens af, van bovenaf gezien: de poppetjes lopen met hun naam erbij door het dorp en laten een spoor achter. Je ziet ook waar de wolven liepen, wie een gave gebruikte en wie het dorp overdag wegstuurde. Rechtsboven op de tv kies je een nacht of sla je de rest over. De spelleider kan de terugblik ook op de telefoon starten en overslaan.
+
 Loopt het beeld niet soepel? Het spel verlaagt de kwaliteit zelf. Je kunt het ook forceren met `?beeld=laag`, `?beeld=midden` of `?beeld=hoog` achter het adres.
 
 ## Online zetten
@@ -73,6 +77,7 @@ De kant-en-klare site staat in `docs/`. Zet in GitHub bij **Settings > Pages** d
 - `node tools/balans.mjs` speelt duizenden potjes en telt wie er wint
 - `node tools/keuzes.mjs` meet hoe vaak de wolven hun prooi pakken, hoe goed er gestemd wordt en wat elke keuze oplevert; met `rollen` erachter ook wat elke rol toevoegt
 - `node tools/tvkijk.mjs` maakt foto's van het tv-scherm
+- `node tools/blikkijk.mjs 12 47 2` speelt een potje met 12 computerspelers en maakt foto's van de terugblik vanaf nacht 2
 - `node tools/portretten.mjs` maakt de afbeeldingen op de kaarten opnieuw
 - `node tools/filmkijk.mjs` zet de nachtfilms van de telefoon op één vel en meet of ze ongeveer even helder zijn (`node tools/filmkijk.mjs bezoek,raak` voor een paar)
 - `python3 tools/geluid/klank.py`, `muziek.py` en `geluiden.py` maken de muziek en geluiden in `geluid/` opnieuw
@@ -83,11 +88,13 @@ De kant-en-klare site staat in `docs/`. Zet in GitHub bij **Settings > Pages** d
 | `src/engine.js` | spelregels, zonder scherm |
 | `src/vragen.js` | de vraag van elke nacht |
 | `src/notities.js` | wat je 's nachts ziet, als zin |
+| `src/verhaal.js` | wat er in een nacht gebeurde, als zinnen voor de terugblik |
+| `src/blikscherm.js` | namen, titel en knoppen over de terugblik heen |
 | `src/net.js` | versleutelde verbinding tussen tv en telefoons via openbare MQTT-servers |
 | `src/telefoon.js`, `src/tv.js` | de twee schermen |
 | `src/geluid.js` | speelt de muziek en geluiden uit `geluid/` af |
 | `src/nachtfilm.js` | de nachtfilm op de telefoon: welke drie scènes, tekst en naamkaartjes |
-| `src/world/` | het dorp; `regie.js` en `nachtscenes.js` bevatten de scènes op de tv, `nachtbeeld.js` en `kamer.js` die op de telefoon |
+| `src/world/` | het dorp; `regie.js` en `nachtscenes.js` bevatten de scènes op de tv, `terugblik.js` de film na afloop, `nachtbeeld.js` en `kamer.js` die op de telefoon |
 
 ## Bronnen van het geluid
 
