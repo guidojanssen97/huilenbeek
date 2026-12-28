@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Spel, botZet } from '../src/engine.js';
-import { verhaal, bezig } from '../src/verhaal.js';
+import { verhaal, bezig, liep, groepjes } from '../src/verhaal.js';
 
 function rngVan(seed) {
   return () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -421,6 +421,9 @@ test('de terugblik blijft geheim tot het einde en vertelt dan elke nacht', () =>
       // Iedere dode krijgt precies één moment in de film.
       assert.deepEqual(T.filter((b) => ['beet', 'schot', 'gif', 'liefde'].includes(b.k)).map((b) => b.wie).sort(), dood[r.ronde].slice().sort(), JSON.stringify([seed, r, T]));
       for (const id of Object.keys(r.wie)) assert.ok(bezig(r, id, naam));
+      // Iedereen die op pad ging en niet jaagde, loopt in precies één groepje mee.
+      const G = groepjes(r, naam); assert.ok(!/undefined|null|\?/.test(G.map((g) => g.tekst).join(' ')), JSON.stringify(G));
+      assert.deepEqual(G.flatMap((g) => g.wie).sort(), Object.keys(r.wie).filter((id) => liep(r.wie[id]) && !r.jagers.includes(id) && !r.mee.includes(id)).sort());
     }
   }
   for (const k of ['lied', 'pad', 'slot', 'licht', 'ster', 'jacht', 'beet', 'mis', 'red', 'schot', 'gif', 'liefde', 'dag']) assert.ok(gezien.has(k), k);
